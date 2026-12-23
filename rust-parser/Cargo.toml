@@ -1,0 +1,26 @@
+[package]
+name = "odota-parser-rs"
+version = "0.1.0"
+edition = "2024"
+description = "Rust implementation of odota/parser using source2-demo with /blob CreateParsedDataBlob support"
+
+[dependencies]
+anyhow = "1.0"
+bzip2 = "0.5"
+hashbrown = { version = "0.17", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_with = "3"
+source2-demo = { version = "0.6.2", features = ["dota"] }
+tiny_http = "0.12"
+zstd = "0.13"
+
+[profile.release]
+opt-level = 3
+lto = false
+codegen-units = 16
+debug = false
+
+[profile.release.package.source2-demo-protobufs]
+opt-level = 1
+codegen-units = 64

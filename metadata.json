@@ -1,0 +1,6 @@
+{
+  "name": "Manta Parser Benchmark",
+  "description": "Go implementation of odota/parser using dotabuff/manta with live head-to-head parity and performance benchmarks against skadistats/clarity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

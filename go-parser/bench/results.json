@@ -1,0 +1,899 @@
+{
+  "generated_at": "2026-12-23T08:06:03Z",
+  "target_endpoint": "GET /blob?replay_url=http://127.0.0.1:5690/<match_id>.dem",
+  "environment": {
+    "cpu": "unknown",
+    "cores": 2,
+    "os": "Linux 4.19.0-gvisor (x86_64)",
+    "rust_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rust_library": "Rupas1k/source2-demo v0.6.2 (mimalloc)",
+    "go_version": "go1.27.5 linux/amd64",
+    "go_library": "dotabuff/manta (v1.4.7+2026-10-23)",
+    "java_version": "OpenJDK 25.0.5.1 LTS (Temurin)",
+    "java_library": "odota/parser + skadistats/clarity 5.2.0",
+    "warm_iterations": 3,
+    "binary_sizes_mb": {
+      "rust": 2.95,
+      "go": 34.36,
+      "java_jar": 28.25
+    }
+  },
+  "replays": [
+    {
+      "id": "6492864631",
+      "label": "Match 6492864631 (Patch 7.31, Build 5227)",
+      "patch": "7.31",
+      "build": 5227,
+      "size_bytes": 25413651,
+      "size_mb": 24.24,
+      "blob_bytes": 159062,
+      "duration_min": 18,
+      "teamfights": 8
+    },
+    {
+      "id": "8552595443",
+      "label": "Match 8552595443 (Patch 7.39+, Build 6601)",
+      "patch": "7.39+",
+      "build": 6601,
+      "size_bytes": 70341684,
+      "size_mb": 67.08,
+      "blob_bytes": 254142,
+      "duration_min": 37,
+      "teamfights": 15
+    }
+  ],
+  "engines": {
+    "rust_source2_demo": {
+      "name": "Rust (source2-demo 0.6.2)",
+      "endpoint": "GET /blob?replay_url=...",
+      "startup_ms": 16.53,
+      "peak_rss_mb": 472.89,
+      "replays": {
+        "6492864631": {
+          "cold_ms": 1032.27,
+          "warm_runs_ms": [
+            1042.48,
+            822.59,
+            874.54
+          ],
+          "warm_mean_ms": 913.2,
+          "warm_median_ms": 874.54,
+          "warm_min_ms": 822.59,
+          "warm_max_ms": 1042.48,
+          "throughput_mb_s": 26.54,
+          "blob_bytes": 159054,
+          "peak_rss_mb": 177.58
+        },
+        "8552595443": {
+          "cold_ms": 3782.97,
+          "warm_runs_ms": [
+            4014.25,
+            3997.88,
+            4152.48
+          ],
+          "warm_mean_ms": 4054.87,
+          "warm_median_ms": 4014.25,
+          "warm_min_ms": 3997.88,
+          "warm_max_ms": 4152.48,
+          "throughput_mb_s": 16.54,
+          "blob_bytes": 254118,
+          "peak_rss_mb": 472.89
+        }
+      }
+    },
+    "go_stream": {
+      "name": "Go 1.27.5 (dotabuff/manta) \u2014 Stream",
+      "endpoint": "GET /blob?replay_url=...",
+      "startup_ms": 50.56,
+      "peak_rss_mb": 530.39,
+      "replays": {
+        "6492864631": {
+          "cold_ms": 1201.89,
+          "warm_runs_ms": [
+            1021.56,
+            1070.35,
+            1079.49
+          ],
+          "warm_mean_ms": 1057.13,
+          "warm_median_ms": 1070.35,
+          "warm_min_ms": 1021.56,
+          "warm_max_ms": 1079.49,
+          "throughput_mb_s": 22.93,
+          "blob_bytes": 158912,
+          "peak_rss_mb": 371.09
+        },
+        "8552595443": {
+          "cold_ms": 3706.67,
+          "warm_runs_ms": [
+            2908.45,
+            2912.46,
+            2716.74
+          ],
+          "warm_mean_ms": 2845.88,
+          "warm_median_ms": 2908.45,
+          "warm_min_ms": 2716.74,
+          "warm_max_ms": 2912.46,
+          "throughput_mb_s": 23.57,
+          "blob_bytes": 253810,
+          "peak_rss_mb": 530.39
+        }
+      }
+    },
+    "go_buffer": {
+      "name": "Go 1.27.5 (dotabuff/manta) \u2014 Buffer",
+      "endpoint": "GET /blob?replay_url=...",
+      "startup_ms": 49.73,
+      "peak_rss_mb": 559.66,
+      "replays": {
+        "6492864631": {
+          "cold_ms": 1557.41,
+          "warm_runs_ms": [
+            1067.53,
+            1012.53,
+            1066.83
+          ],
+          "warm_mean_ms": 1048.96,
+          "warm_median_ms": 1066.83,
+          "warm_min_ms": 1012.53,
+          "warm_max_ms": 1067.53,
+          "throughput_mb_s": 23.11,
+          "blob_bytes": 158912,
+          "peak_rss_mb": 444.98
+        },
+        "8552595443": {
+          "cold_ms": 3368.28,
+          "warm_runs_ms": [
+            3262.98,
+            3242.54,
+            3062.52
+          ],
+          "warm_mean_ms": 3189.35,
+          "warm_median_ms": 3242.54,
+          "warm_min_ms": 3062.52,
+          "warm_max_ms": 3262.98,
+          "throughput_mb_s": 21.03,
+          "blob_bytes": 253810,
+          "peak_rss_mb": 559.66
+        }
+      }
+    },
+    "java_filtered": {
+      "name": "Java (skadistats/clarity 5.2.0) \u2014 Filtered",
+      "endpoint": "GET /blob?replay_url=...",
+      "startup_ms": 527.33,
+      "peak_rss_mb": 586.93,
+      "replays": {
+        "6492864631": {
+          "cold_ms": 4069.72,
+          "warm_runs_ms": [
+            2051.61,
+            1497.84,
+            1547.93
+          ],
+          "warm_mean_ms": 1699.13,
+          "warm_median_ms": 1547.93,
+          "warm_min_ms": 1497.84,
+          "warm_max_ms": 2051.61,
+          "throughput_mb_s": 14.26,
+          "blob_bytes": 159054,
+          "peak_rss_mb": 491.91
+        },
+        "8552595443": {
+          "cold_ms": 4167.01,
+          "warm_runs_ms": [
+            3696.23,
+            3870.24,
+            3576.94
+          ],
+          "warm_mean_ms": 3714.47,
+          "warm_median_ms": 3696.23,
+          "warm_min_ms": 3576.94,
+          "warm_max_ms": 3870.24,
+          "throughput_mb_s": 18.06,
+          "blob_bytes": 254118,
+          "peak_rss_mb": 586.93
+        }
+      }
+    },
+    "java_unfiltered": {
+      "name": "Java (skadistats/clarity 5.2.0) \u2014 Full Decode",
+      "endpoint": "GET /blob?replay_url=...",
+      "startup_ms": 499.4,
+      "peak_rss_mb": 570.23,
+      "replays": {
+        "6492864631": {
+          "cold_ms": 4053.09,
+          "warm_runs_ms": [
+            2337.05,
+            1700.77,
+            1512.22
+          ],
+          "warm_mean_ms": 1850.01,
+          "warm_median_ms": 1700.77,
+          "warm_min_ms": 1512.22,
+          "warm_max_ms": 2337.05,
+          "throughput_mb_s": 13.1,
+          "blob_bytes": 159054,
+          "peak_rss_mb": 460.61
+        },
+        "8552595443": {
+          "cold_ms": 5874.15,
+          "warm_runs_ms": [
+            4105.94,
+            4211.08,
+            4061.26
+          ],
+          "warm_mean_ms": 4126.09,
+          "warm_median_ms": 4105.94,
+          "warm_min_ms": 4061.26,
+          "warm_max_ms": 4211.08,
+          "throughput_mb_s": 16.26,
+          "blob_bytes": 254118,
+          "peak_rss_mb": 570.23
+        }
+      }
+    }
+  },
+  "cli": {
+    "rust": {
+      "name": "Rust CLI (-blob)",
+      "replays": {
+        "6492864631": {
+          "runs_ms": [
+            1080.7,
+            1009.03,
+            1021.72
+          ],
+          "mean_ms": 1037.15,
+          "min_ms": 1009.03,
+          "throughput_mb_s": 23.37
+        },
+        "8552595443": {
+          "runs_ms": [
+            4172.71,
+            4083.73,
+            4148.09
+          ],
+          "mean_ms": 4134.84,
+          "min_ms": 4083.73,
+          "throughput_mb_s": 16.22
+        }
+      }
+    },
+    "go": {
+      "name": "Go CLI (-blob)",
+      "replays": {
+        "6492864631": {
+          "runs_ms": [
+            1140.48,
+            1157.51,
+            1173.79
+          ],
+          "mean_ms": 1157.26,
+          "min_ms": 1140.48,
+          "throughput_mb_s": 20.94
+        },
+        "8552595443": {
+          "runs_ms": [
+            3992.68,
+            4049.53,
+            4220.33
+          ],
+          "mean_ms": 4087.51,
+          "min_ms": 3992.68,
+          "throughput_mb_s": 16.41
+        }
+      }
+    }
+  },
+  "parity": {
+    "6492864631": {
+      "metrics_matched": 31,
+      "metrics_total": 31,
+      "metric_parity_pct": 100.0,
+      "rust_exact_fields": 627,
+      "go_exact_fields": 627,
+      "total_blob_fields": 630,
+      "rust_field_parity_pct": 99.52,
+      "go_field_parity_pct": 99.52,
+      "rust_differing_fields": [
+        "players[].sen_log",
+        "players[].sen_left_log"
+      ],
+      "go_differing_fields": [
+        "players[].sen_log"
+      ],
+      "java_blob_bytes": 159062,
+      "go_blob_bytes": 158920,
+      "rust_blob_bytes": 159062,
+      "rows": [
+        {
+          "key": "version",
+          "label": "Blob Schema Version",
+          "category": "top",
+          "java": 22,
+          "go": 22,
+          "rust": 22,
+          "exact_match": true
+        },
+        {
+          "key": "radiant_gold_adv",
+          "label": "Radiant Gold Advantage Curve (len, final)",
+          "category": "top",
+          "java": "(18, -20762)",
+          "go": "(18, -20762)",
+          "rust": "(18, -20762)",
+          "exact_match": true
+        },
+        {
+          "key": "radiant_xp_adv",
+          "label": "Radiant XP Advantage Curve (len, final)",
+          "category": "top",
+          "java": "(18, -29668)",
+          "go": "(18, -29668)",
+          "rust": "(18, -29668)",
+          "exact_match": true
+        },
+        {
+          "key": "teamfights",
+          "label": "Teamfights (count, deaths, hero dmg)",
+          "category": "top",
+          "java": "(8, 28, 85875)",
+          "go": "(8, 28, 85875)",
+          "rust": "(8, 28, 85875)",
+          "exact_match": true
+        },
+        {
+          "key": "objectives",
+          "label": "Objectives (towers, Rosh, FB, Aegis)",
+          "category": "top",
+          "java": 15,
+          "go": 15,
+          "rust": 15,
+          "exact_match": true
+        },
+        {
+          "key": "chat",
+          "label": "Chat & Chatwheel Messages",
+          "category": "top",
+          "java": 67,
+          "go": 67,
+          "rust": 67,
+          "exact_match": true
+        },
+        {
+          "key": "pauses",
+          "label": "Game Pause Segments",
+          "category": "top",
+          "java": 0,
+          "go": 0,
+          "rust": 0,
+          "exact_match": true
+        },
+        {
+          "key": "cosmetics",
+          "label": "Equipped Hero Cosmetics",
+          "category": "top",
+          "java": 54,
+          "go": 54,
+          "rust": 54,
+          "exact_match": true
+        },
+        {
+          "key": "gold_t_final_sum",
+          "label": "Total Earned Gold (10-player sum)",
+          "category": "timeseries",
+          "java": 142210,
+          "go": 142210,
+          "rust": 142210,
+          "exact_match": true
+        },
+        {
+          "key": "xp_t_final_sum",
+          "label": "Total Earned XP (10-player sum)",
+          "category": "timeseries",
+          "java": 216842,
+          "go": 216842,
+          "rust": 216842,
+          "exact_match": true
+        },
+        {
+          "key": "lh_t_final_sum",
+          "label": "Last Hits (10-player sum)",
+          "category": "timeseries",
+          "java": 511,
+          "go": 511,
+          "rust": 511,
+          "exact_match": true
+        },
+        {
+          "key": "dn_t_final_sum",
+          "label": "Denies (10-player sum)",
+          "category": "timeseries",
+          "java": 37,
+          "go": 37,
+          "rust": 37,
+          "exact_match": true
+        },
+        {
+          "key": "networth_t_final_sum",
+          "label": "Net Worth (10-player sum)",
+          "category": "timeseries",
+          "java": 140311,
+          "go": 140311,
+          "rust": 140311,
+          "exact_match": true
+        },
+        {
+          "key": "hero_damage_t_final_sum",
+          "label": "Hero Damage (10-player sum)",
+          "category": "timeseries",
+          "java": 0,
+          "go": 0,
+          "rust": 0,
+          "exact_match": true
+        },
+        {
+          "key": "hero_healing_t_final_sum",
+          "label": "Hero Healing (10-player sum)",
+          "category": "timeseries",
+          "java": 5953,
+          "go": 5953,
+          "rust": 5953,
+          "exact_match": true
+        },
+        {
+          "key": "kills_log",
+          "label": "Hero Kills Log Entries",
+          "category": "logs",
+          "java": 44,
+          "go": 44,
+          "rust": 44,
+          "exact_match": true
+        },
+        {
+          "key": "deaths_log",
+          "label": "Hero Deaths Log Entries",
+          "category": "logs",
+          "java": 46,
+          "go": 46,
+          "rust": 46,
+          "exact_match": true
+        },
+        {
+          "key": "assists_log",
+          "label": "Hero Assists Log Entries",
+          "category": "logs",
+          "java": 76,
+          "go": 76,
+          "rust": 76,
+          "exact_match": true
+        },
+        {
+          "key": "purchase_log",
+          "label": "Item Purchase Log Entries",
+          "category": "logs",
+          "java": 353,
+          "go": 353,
+          "rust": 353,
+          "exact_match": true
+        },
+        {
+          "key": "obs_log",
+          "label": "Observer Ward Placements",
+          "category": "logs",
+          "java": 17,
+          "go": 17,
+          "rust": 17,
+          "exact_match": true
+        },
+        {
+          "key": "sen_log",
+          "label": "Sentry Ward Placements",
+          "category": "logs",
+          "java": 27,
+          "go": 27,
+          "rust": 27,
+          "exact_match": true
+        },
+        {
+          "key": "runes_log",
+          "label": "Rune Pickup Log Entries",
+          "category": "logs",
+          "java": 21,
+          "go": 21,
+          "rust": 21,
+          "exact_match": true
+        },
+        {
+          "key": "buyback_log",
+          "label": "Buyback Log Entries",
+          "category": "logs",
+          "java": 1,
+          "go": 1,
+          "rust": 1,
+          "exact_match": true
+        },
+        {
+          "key": "neutral_item_history",
+          "label": "Neutral Item History Entries",
+          "category": "logs",
+          "java": 0,
+          "go": 0,
+          "rust": 0,
+          "exact_match": true
+        },
+        {
+          "key": "actions_total",
+          "label": "Player Unit Orders (actions)",
+          "category": "counters",
+          "java": 51555,
+          "go": 51555,
+          "rust": 51555,
+          "exact_match": true
+        },
+        {
+          "key": "pings_total",
+          "label": "Map Pings",
+          "category": "counters",
+          "java": 28,
+          "go": 28,
+          "rust": 28,
+          "exact_match": true
+        },
+        {
+          "key": "damage_total",
+          "label": "Combat Log Damage Dealt",
+          "category": "counters",
+          "java": 489289,
+          "go": 489289,
+          "rust": 489289,
+          "exact_match": true
+        },
+        {
+          "key": "ability_uses_total",
+          "label": "Ability Uses",
+          "category": "counters",
+          "java": 662,
+          "go": 662,
+          "rust": 662,
+          "exact_match": true
+        },
+        {
+          "key": "item_uses_total",
+          "label": "Item Uses",
+          "category": "counters",
+          "java": 533,
+          "go": 533,
+          "rust": 533,
+          "exact_match": true
+        },
+        {
+          "key": "gold_reasons_total",
+          "label": "Gold Ledger Sum",
+          "category": "counters",
+          "java": 120723,
+          "go": 120723,
+          "rust": 120723,
+          "exact_match": true
+        },
+        {
+          "key": "xp_reasons_total",
+          "label": "XP Ledger Sum",
+          "category": "counters",
+          "java": 243326,
+          "go": 243326,
+          "rust": 243326,
+          "exact_match": true
+        }
+      ]
+    },
+    "8552595443": {
+      "metrics_matched": 31,
+      "metrics_total": 31,
+      "metric_parity_pct": 100.0,
+      "rust_exact_fields": 626,
+      "go_exact_fields": 617,
+      "total_blob_fields": 630,
+      "rust_field_parity_pct": 99.37,
+      "go_field_parity_pct": 97.94,
+      "rust_differing_fields": [
+        "players[].obs_log",
+        "players[].sen_log",
+        "players[].sen_left_log"
+      ],
+      "go_differing_fields": [
+        "players[].neutral_item_history",
+        "players[].obs_left_log",
+        "players[].obs_log",
+        "players[].runes_log",
+        "players[].sen_left_log",
+        "players[].sen_log"
+      ],
+      "java_blob_bytes": 254142,
+      "go_blob_bytes": 253834,
+      "rust_blob_bytes": 254142,
+      "rows": [
+        {
+          "key": "version",
+          "label": "Blob Schema Version",
+          "category": "top",
+          "java": 22,
+          "go": 22,
+          "rust": 22,
+          "exact_match": true
+        },
+        {
+          "key": "radiant_gold_adv",
+          "label": "Radiant Gold Advantage Curve (len, final)",
+          "category": "top",
+          "java": "(37, -34976)",
+          "go": "(37, -34976)",
+          "rust": "(37, -34976)",
+          "exact_match": true
+        },
+        {
+          "key": "radiant_xp_adv",
+          "label": "Radiant XP Advantage Curve (len, final)",
+          "category": "top",
+          "java": "(37, -25106)",
+          "go": "(37, -25106)",
+          "rust": "(37, -25106)",
+          "exact_match": true
+        },
+        {
+          "key": "teamfights",
+          "label": "Teamfights (count, deaths, hero dmg)",
+          "category": "top",
+          "java": "(15, 66, 271401)",
+          "go": "(15, 66, 271401)",
+          "rust": "(15, 66, 271401)",
+          "exact_match": true
+        },
+        {
+          "key": "objectives",
+          "label": "Objectives (towers, Rosh, FB, Aegis)",
+          "category": "top",
+          "java": 18,
+          "go": 18,
+          "rust": 18,
+          "exact_match": true
+        },
+        {
+          "key": "chat",
+          "label": "Chat & Chatwheel Messages",
+          "category": "top",
+          "java": 33,
+          "go": 33,
+          "rust": 33,
+          "exact_match": true
+        },
+        {
+          "key": "pauses",
+          "label": "Game Pause Segments",
+          "category": "top",
+          "java": 0,
+          "go": 0,
+          "rust": 0,
+          "exact_match": true
+        },
+        {
+          "key": "cosmetics",
+          "label": "Equipped Hero Cosmetics",
+          "category": "top",
+          "java": 65,
+          "go": 65,
+          "rust": 65,
+          "exact_match": true
+        },
+        {
+          "key": "gold_t_final_sum",
+          "label": "Total Earned Gold (10-player sum)",
+          "category": "timeseries",
+          "java": 426280,
+          "go": 426280,
+          "rust": 426280,
+          "exact_match": true
+        },
+        {
+          "key": "xp_t_final_sum",
+          "label": "Total Earned XP (10-player sum)",
+          "category": "timeseries",
+          "java": 618894,
+          "go": 618894,
+          "rust": 618894,
+          "exact_match": true
+        },
+        {
+          "key": "lh_t_final_sum",
+          "label": "Last Hits (10-player sum)",
+          "category": "timeseries",
+          "java": 1471,
+          "go": 1471,
+          "rust": 1471,
+          "exact_match": true
+        },
+        {
+          "key": "dn_t_final_sum",
+          "label": "Denies (10-player sum)",
+          "category": "timeseries",
+          "java": 32,
+          "go": 32,
+          "rust": 32,
+          "exact_match": true
+        },
+        {
+          "key": "networth_t_final_sum",
+          "label": "Net Worth (10-player sum)",
+          "category": "timeseries",
+          "java": 409461,
+          "go": 409461,
+          "rust": 409461,
+          "exact_match": true
+        },
+        {
+          "key": "hero_damage_t_final_sum",
+          "label": "Hero Damage (10-player sum)",
+          "category": "timeseries",
+          "java": 378272,
+          "go": 378272,
+          "rust": 378272,
+          "exact_match": true
+        },
+        {
+          "key": "hero_healing_t_final_sum",
+          "label": "Hero Healing (10-player sum)",
+          "category": "timeseries",
+          "java": 4322,
+          "go": 4322,
+          "rust": 4322,
+          "exact_match": true
+        },
+        {
+          "key": "kills_log",
+          "label": "Hero Kills Log Entries",
+          "category": "logs",
+          "java": 89,
+          "go": 89,
+          "rust": 89,
+          "exact_match": true
+        },
+        {
+          "key": "deaths_log",
+          "label": "Hero Deaths Log Entries",
+          "category": "logs",
+          "java": 93,
+          "go": 93,
+          "rust": 93,
+          "exact_match": true
+        },
+        {
+          "key": "assists_log",
+          "label": "Hero Assists Log Entries",
+          "category": "logs",
+          "java": 165,
+          "go": 165,
+          "rust": 165,
+          "exact_match": true
+        },
+        {
+          "key": "purchase_log",
+          "label": "Item Purchase Log Entries",
+          "category": "logs",
+          "java": 645,
+          "go": 645,
+          "rust": 645,
+          "exact_match": true
+        },
+        {
+          "key": "obs_log",
+          "label": "Observer Ward Placements",
+          "category": "logs",
+          "java": 28,
+          "go": 28,
+          "rust": 28,
+          "exact_match": true
+        },
+        {
+          "key": "sen_log",
+          "label": "Sentry Ward Placements",
+          "category": "logs",
+          "java": 44,
+          "go": 44,
+          "rust": 44,
+          "exact_match": true
+        },
+        {
+          "key": "runes_log",
+          "label": "Rune Pickup Log Entries",
+          "category": "logs",
+          "java": 41,
+          "go": 41,
+          "rust": 41,
+          "exact_match": true
+        },
+        {
+          "key": "buyback_log",
+          "label": "Buyback Log Entries",
+          "category": "logs",
+          "java": 2,
+          "go": 2,
+          "rust": 2,
+          "exact_match": true
+        },
+        {
+          "key": "neutral_item_history",
+          "label": "Neutral Item History Entries",
+          "category": "logs",
+          "java": 46,
+          "go": 46,
+          "rust": 46,
+          "exact_match": true
+        },
+        {
+          "key": "actions_total",
+          "label": "Player Unit Orders (actions)",
+          "category": "counters",
+          "java": 81344,
+          "go": 81344,
+          "rust": 81344,
+          "exact_match": true
+        },
+        {
+          "key": "pings_total",
+          "label": "Map Pings",
+          "category": "counters",
+          "java": 77,
+          "go": 77,
+          "rust": 77,
+          "exact_match": true
+        },
+        {
+          "key": "damage_total",
+          "label": "Combat Log Damage Dealt",
+          "category": "counters",
+          "java": 1534736,
+          "go": 1534736,
+          "rust": 1534736,
+          "exact_match": true
+        },
+        {
+          "key": "ability_uses_total",
+          "label": "Ability Uses",
+          "category": "counters",
+          "java": 1558,
+          "go": 1558,
+          "rust": 1558,
+          "exact_match": true
+        },
+        {
+          "key": "item_uses_total",
+          "label": "Item Uses",
+          "category": "counters",
+          "java": 965,
+          "go": 965,
+          "rust": 965,
+          "exact_match": true
+        },
+        {
+          "key": "gold_reasons_total",
+          "label": "Gold Ledger Sum",
+          "category": "counters",
+          "java": 390008,
+          "go": 390008,
+          "rust": 390008,
+          "exact_match": true
+        },
+        {
+          "key": "xp_reasons_total",
+          "label": "XP Ledger Sum",
+          "category": "counters",
+          "java": 618894,
+          "go": 618894,
+          "rust": 618894,
+          "exact_match": true
+        }
+      ]
+    }
+  }
+}
