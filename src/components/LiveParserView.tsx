@@ -7,7 +7,7 @@ interface LiveParserViewProps {
 }
 
 export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
-  const [engine, setEngine] = useState<'rust' | 'go'>('rust');
+  const [engine, setEngine] = useState<'haste' | 'rust' | 'go'>('haste');
   const [format, setFormat] = useState<'blob' | 'ndjson'>('blob');
   const [mode, setMode] = useState<'stream' | 'buffer'>('stream');
   const [loading, setLoading] = useState(false);
@@ -98,13 +98,24 @@ export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
             Live Rust &amp; Go Replay Parser
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
-            Execute the compiled Rust (<span className="font-mono text-xs text-zinc-800">odota-parser-rs</span>) or Go 1.27.5 (<span className="font-mono text-xs text-zinc-800">odota-parser</span>) binary live on bundled matches or upload a <span className="font-mono text-xs">.dem</span> / <span className="font-mono text-xs">.dem.bz2</span> / <span className="font-mono text-xs">.dem.zst</span> file.
+            Execute <span className="font-mono text-xs text-zinc-800">odota-parser-haste</span>, <span className="font-mono text-xs text-zinc-800">odota-parser-rs</span>, or Go 1.27.5 <span className="font-mono text-xs text-zinc-800">odota-parser</span> live on bundled matches or upload a <span className="font-mono text-xs">.dem</span> / <span className="font-mono text-xs">.dem.bz2</span> / <span className="font-mono text-xs">.dem.zst</span> file.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Engine toggle */}
           <div className="flex items-center gap-1 rounded-lg bg-zinc-200/70 p-1">
+            <button
+              type="button"
+              onClick={() => setEngine('haste')}
+              className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                engine === 'haste'
+                  ? 'bg-white text-rose-800 shadow-xs'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              Rust · haste
+            </button>
             <button
               type="button"
               onClick={() => setEngine('rust')}
@@ -208,7 +219,7 @@ export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
               className="mt-4 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-              Parse with {engine === 'rust' ? 'Rust' : 'Go'} ({format})
+              Parse with {engine === 'haste' ? 'Haste' : engine === 'rust' ? 'source2-demo' : 'Go'} ({format})
             </button>
           </div>
         ))}
@@ -264,8 +275,13 @@ export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
       {loading && (
         <div className="flex items-center justify-center gap-3 rounded-lg border border-zinc-200 bg-white px-6 py-12 text-sm text-zinc-600">
           <Loader2 className="h-4 w-4 animate-spin text-zinc-900" />
-          Parsing replay through {engine === 'rust' ? 'Rust (source2-demo)' : `Go 1.27.5 (${mode})`} in{' '}
-          {format} mode...
+          Parsing replay through{' '}
+          {engine === 'haste'
+            ? 'Rust (blukai/haste)'
+            : engine === 'rust'
+              ? 'Rust (source2-demo)'
+              : `Go 1.27.5 (${mode})`}{' '}
+          in {format} mode...
         </div>
       )}
 
@@ -277,7 +293,11 @@ export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
               <div className="text-xs text-zinc-500">Parse Duration</div>
               <div
                 className={`mt-1 font-mono text-xl font-semibold tabular-nums ${
-                  result.engine === 'rust' ? 'text-orange-700' : 'text-emerald-700'
+                  result.engine === 'haste'
+                    ? 'text-rose-700'
+                    : result.engine === 'rust'
+                      ? 'text-orange-700'
+                      : 'text-emerald-700'
                 }`}
               >
                 {result.stats.duration_ms.toFixed(1)} ms
@@ -292,7 +312,11 @@ export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
                 {((result.sizeBytes / (1024 * 1024)) / Math.max(result.stats.duration_ms / 1000, 0.001)).toFixed(2)} MB/s
               </div>
               <div className="mt-0.5 text-xs text-zinc-500 tabular-nums">
-                {result.engine === 'rust' ? 'Rust · source2-demo' : `Go 1.27.5 (${result.mode})`}
+                {result.engine === 'haste'
+                  ? 'Rust · blukai/haste'
+                  : result.engine === 'rust'
+                    ? 'Rust · source2-demo'
+                    : `Go 1.27.5 (${result.mode})`}
               </div>
             </div>
             <div className="bg-white p-4">
@@ -495,7 +519,11 @@ export const LiveParserView: React.FC<LiveParserViewProps> = ({ report }) => {
                         <div className="mt-1 h-2 w-full overflow-hidden rounded-xs bg-zinc-100">
                           <div
                             className={`h-full rounded-xs ${
-                              result.engine === 'rust' ? 'bg-orange-600' : 'bg-emerald-600'
+                              result.engine === 'haste'
+                                ? 'bg-rose-600'
+                                : result.engine === 'rust'
+                                  ? 'bg-orange-600'
+                                  : 'bg-emerald-600'
                             }`}
                             style={{ width: `${Math.max(pct, 2)}%` }}
                           />

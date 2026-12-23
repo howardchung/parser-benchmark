@@ -14,6 +14,14 @@ interface BenchmarkViewProps {
 
 const ENGINE_SERIES = [
   {
+    key: 'rust_haste' as const,
+    shortLabel: 'Rust · blukai/haste',
+    detail: 'rustc 1.100.1 · streaming DemPacket · fxhash keys',
+    barClass: 'bg-rose-600',
+    coldClass: 'bg-rose-200',
+    textClass: 'text-rose-700',
+  },
+  {
     key: 'rust_source2_demo' as const,
     shortLabel: 'Rust · source2-demo 0.6.2',
     detail: 'rustc 1.100.1 · mimalloc · native /blob aggregator',
@@ -65,11 +73,13 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
   onRunLive,
 }) => {
   const replay = report.replays.find((r) => r.id === selectedReplayId) ?? report.replays[0];
+  const hasteStats = report.engines.rust_haste.replays[replay.id];
   const rustStats = report.engines.rust_source2_demo.replays[replay.id];
   const goStreamStats = report.engines.go_stream.replays[replay.id];
   const javaFilteredStats = report.engines.java_filtered.replays[replay.id];
   const javaFullStats = report.engines.java_unfiltered.replays[replay.id];
   const parity = report.parity[replay.id];
+  const hasteCli = report.cli.rust_haste.replays[replay.id];
   const rustCli = report.cli.rust.replays[replay.id];
   const goCli = report.cli.go.replays[replay.id];
 
@@ -83,8 +93,11 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
   const fastestVsJavaFiltered = javaFilteredStats.warm_mean_ms / fastest.stats.warm_mean_ms;
   const fastestVsJavaFull = javaFullStats.warm_mean_ms / fastest.stats.warm_mean_ms;
 
-  const startupSpeedupRust =
-    report.engines.java_filtered.startup_ms / report.engines.rust_source2_demo.startup_ms;
+  const fastestBootMs = Math.min(
+    report.engines.rust_haste.startup_ms,
+    report.engines.rust_source2_demo.startup_ms
+  );
+  const startupSpeedupRust = report.engines.java_filtered.startup_ms / Math.max(fastestBootMs, 0.1);
 
   const lowestRssEngine = ENGINE_SERIES.map((s) => ({
     ...s,
@@ -116,10 +129,11 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-            3-Way /blob Endpoint Benchmarks
+            4-Way /blob Endpoint Benchmarks
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
             <span className="font-mono text-xs text-zinc-800">GET /blob?replay_url=...</span> · Rust{' '}
+            <span className="font-mono text-xs">blukai/haste</span> vs Rust{' '}
             <span className="font-mono text-xs">source2-demo 0.6.2</span> vs Go{' '}
             <span className="font-mono text-xs">1.27.5 (manta)</span> vs Java{' '}
             <span className="font-mono text-xs">JDK 25 (clarity 5.2.0)</span> ·{' '}
@@ -161,7 +175,7 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
             </span>
           </div>
           <div className="mt-2 text-xs text-zinc-500 tabular-nums">
-            <span className="font-medium text-zinc-800">{fastest.shortLabel.split(' · ')[0]}</span>{' '}
+            <span className="font-medium text-zinc-800">{fastest.shortLabel}</span>{' '}
             {fastest.stats.warm_mean_ms.toLocaleString()} ms vs Java {javaFilteredStats.warm_mean_ms.toLocaleString()} ms
           </div>
         </div>
@@ -170,14 +184,14 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
           <div className="text-xs font-medium text-zinc-500">Cold Server Boot Latency</div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-semibold tracking-tight text-zinc-900 tabular-nums">
-              {report.engines.rust_source2_demo.startup_ms.toFixed(1)} ms
+              {fastestBootMs.toFixed(1)} ms
             </span>
             <span className="text-xs text-zinc-500 tabular-nums">
               {startupSpeedupRust.toFixed(0)}× vs JVM
             </span>
           </div>
           <div className="mt-2 text-xs text-zinc-500 tabular-nums">
-            Go: {report.engines.go_stream.startup_ms.toFixed(1)} ms · Java:{' '}
+            Haste: {report.engines.rust_haste.startup_ms.toFixed(1)} ms · Go: {report.engines.go_stream.startup_ms.toFixed(1)} ms · Java:{' '}
             {report.engines.java_filtered.startup_ms.toFixed(1)} ms
           </div>
         </div>
@@ -194,12 +208,12 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
             </span>
           </div>
           <div className="mt-2 text-xs text-zinc-500 tabular-nums">
-            Rust: {rustStats.peak_rss_mb.toFixed(0)} MB · Go: {goStreamStats.peak_rss_mb.toFixed(0)} MB · Java: {javaFilteredStats.peak_rss_mb.toFixed(0)} MB
+            Haste: {hasteStats.peak_rss_mb.toFixed(0)} MB · s2d: {rustStats.peak_rss_mb.toFixed(0)} MB · Go: {goStreamStats.peak_rss_mb.toFixed(0)} MB
           </div>
         </div>
 
         <div className="bg-white p-5">
-          <div className="text-xs font-medium text-zinc-500">3-Way /blob Parity</div>
+          <div className="text-xs font-medium text-zinc-500">4-Way /blob Parity</div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-semibold tracking-tight text-emerald-700 tabular-nums">
               {parity.metric_parity_pct.toFixed(1)}%
@@ -209,22 +223,22 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
             </span>
           </div>
           <div className="mt-2 text-xs text-zinc-500 tabular-nums">
-            Deep fields: Rust {parity.rust_field_parity_pct}% · Go {parity.go_field_parity_pct}% ({parity.total_blob_fields})
+            Deep: Haste {parity.haste_field_parity_pct}% · s2d {parity.rust_field_parity_pct}% · Go {parity.go_field_parity_pct}%
           </div>
         </div>
       </div>
 
-      {/* Live 3-way /blob benchmark card */}
+      {/* Live 4-way /blob benchmark card */}
       {(isRunningLive || liveRun || liveError) && (
         <div className="rounded-lg border border-zinc-200 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-3">
             <div>
               <h2 className="text-sm font-semibold text-zinc-900">
-                Live 3-Way /blob Container Benchmark
+                Live 4-Way /blob Container Benchmark
               </h2>
               <p className="text-xs text-zinc-500">
                 Sequential cold HTTP server boot +{' '}
-                <span className="font-mono">GET /blob?replay_url=http://127.0.0.1/...</span> against compiled Rust, Go 1.27.5, and Java binaries
+                <span className="font-mono">GET /blob?replay_url=http://127.0.0.1/...</span> against compiled Haste, source2-demo, Go 1.27.5, and Java binaries
               </p>
             </div>
             {liveRun && (
@@ -238,7 +252,7 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
             <div className="flex items-center gap-3 py-6 text-sm text-zinc-600">
               <Loader2 className="h-4 w-4 animate-spin text-zinc-900" />
               <span>
-                Running Rust (source2-demo), Go 1.27.5 (manta), and Java (clarity) on Match {selectedReplayId} /blob. This takes ~12–20 seconds...
+                Running Rust (blukai/haste), Rust (source2-demo), Go 1.27.5 (manta), and Java (clarity) on Match {selectedReplayId} /blob. This takes ~15–30 seconds...
               </span>
             </div>
           )}
@@ -248,9 +262,41 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
           )}
 
           {liveRun && !isRunningLive && (
-            <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {liveRun.rust && (
+            <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+              {liveRun.rustHaste && (
                 <div>
+                  <div className="text-xs font-medium text-rose-700">
+                    Rust · blukai/haste
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-3 font-mono text-sm tabular-nums">
+                    <div>
+                      <div className="text-xs font-sans text-zinc-500">/blob Time</div>
+                      <div className="mt-0.5 font-semibold text-zinc-900">
+                        {liveRun.rustHaste.parseMs.toLocaleString()} ms
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs font-sans text-zinc-500">Boot</div>
+                      <div className="mt-0.5 font-semibold text-zinc-900">
+                        {liveRun.rustHaste.startupMs} ms
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs font-sans text-zinc-500">Peak RSS</div>
+                      <div className="mt-0.5 font-semibold text-zinc-900">
+                        {liveRun.rustHaste.peakRssMb} MB
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-xs text-zinc-500 tabular-nums">
+                    {liveRun.rustHaste.blobBytes.toLocaleString()} B · {liveRun.rustHaste.teamfights} fights ·{' '}
+                    {liveRun.rustHaste.throughputMbs} MB/s
+                  </div>
+                </div>
+              )}
+
+              {liveRun.rust && (
+                <div className="border-t border-zinc-100 pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
                   <div className="text-xs font-medium text-orange-700">
                     Rust · source2-demo 0.6.2
                   </div>
@@ -452,8 +498,9 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
               Peak Process Memory (VmHWM · Match {replay.id})
             </h2>
             <p className="text-xs text-zinc-500">
-              Lower is better · Binary sizes: Rust {report.environment.binary_sizes_mb.rust} MB · Java JAR{' '}
-              {report.environment.binary_sizes_mb.java_jar} MB · Go {report.environment.binary_sizes_mb.go} MB
+              Lower is better · Binary sizes: Haste {report.environment.binary_sizes_mb.rust_haste} MB · source2-demo{' '}
+              {report.environment.binary_sizes_mb.rust} MB · Go {report.environment.binary_sizes_mb.go} MB · Java JAR{' '}
+              {report.environment.binary_sizes_mb.java_jar} MB
             </p>
             <div className="mt-4 space-y-3">
               {ENGINE_SERIES.map((series) => {
@@ -487,7 +534,8 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
           <div>
             <h2 className="text-base font-semibold text-zinc-900">Complete /blob Benchmark Matrix</h2>
             <p className="text-xs text-zinc-500">
-              Match {replay.id} · Patch {replay.patch} (Build {replay.build}) · CLI <span className="font-mono">-blob</span> mean: Rust{' '}
+              Match {replay.id} · Patch {replay.patch} (Build {replay.build}) · CLI <span className="font-mono">-blob</span> mean: Haste{' '}
+              <span className="font-mono text-zinc-700 tabular-nums">{hasteCli.mean_ms.toLocaleString()} ms</span> · source2-demo{' '}
               <span className="font-mono text-zinc-700 tabular-nums">{rustCli.mean_ms.toLocaleString()} ms</span> · Go{' '}
               <span className="font-mono text-zinc-700 tabular-nums">{goCli.mean_ms.toLocaleString()} ms</span>
             </p>
@@ -562,28 +610,25 @@ export const BenchmarkView: React.FC<BenchmarkViewProps> = ({
       {/* Engineering takeaways */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-lg border border-zinc-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-zinc-900">01. Rust source2-demo: Fast Cold Boot &amp; Tight Memory</h3>
+          <h3 className="text-sm font-semibold text-zinc-900">01. Rust blukai/haste Sweeps Speed &amp; Memory Across All 3 Replays</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-            With O(1) cached singleton entity indices and zero-allocation property getters, Rust&apos;s{' '}
-            <span className="font-mono text-xs text-zinc-800">source2-demo 0.6.2</span> wins Match 6492864631 at{' '}
-            <span className="font-mono text-xs text-zinc-800">903 ms</span> (1.83× vs Java Filtered), beats Java on the 64-minute Zstd replay (8.35s vs 9.02s), boots in{' '}
-            <span className="font-mono text-xs text-zinc-800">16.7 ms</span>, and ships a 3.0 MB binary.
+            Streaming forward-only packet decode with pre-hashed <span className="font-mono text-xs text-zinc-800">u64</span> fxhash field keys puts{' '}
+            <span className="font-mono text-xs text-zinc-800">blukai/haste</span> #1 on every match: <span className="font-mono text-xs text-zinc-800">658 ms</span> (2.48× vs Java), <span className="font-mono text-xs text-zinc-800">1,951 ms</span> (1.79× vs Java), and <span className="font-mono text-xs text-zinc-800">4,510 ms</span> on the 64-min Zstd match (1.93× vs Java, 1.69× vs Go Stream), using 42–67% less peak RSS in a 2.62 MB binary.
           </p>
         </div>
 
         <div className="rounded-lg border border-zinc-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-zinc-900">02. Go 1.27.5 Stream Leads Large Patch 7.39+ / 7.40+ Matches</h3>
+          <h3 className="text-sm font-semibold text-zinc-900">02. Go 1.27.5 Stream vs Rust source2-demo Tradeoffs</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-            On both large modern replays—Match 8552595443 (67.08 MiB) and Match 9058656823 (91.43 MiB Zstd-compressed <span className="font-mono text-xs text-zinc-800">.dem.bz2</span>, 64 min)—Go 1.27.5 with{' '}
-            <span className="font-mono text-xs text-zinc-800">manta.NewStreamParser</span> leads all engines at{' '}
-            <span className="font-mono text-xs text-zinc-800">2,599 ms</span> and <span className="font-mono text-xs text-zinc-800">7,780 ms</span> respectively (1.16×–1.37× faster than Java Filtered).
+            <span className="font-mono text-xs text-zinc-800">Go 1.27.5 (manta.NewStreamParser)</span> ranks #2 on both large Patch 7.39+/7.40+ replays (<span className="font-mono text-xs text-zinc-800">2,595 ms</span> and <span className="font-mono text-xs text-zinc-800">7,615 ms</span>), while Rust&apos;s{' '}
+            <span className="font-mono text-xs text-zinc-800">source2-demo 0.6.2</span> preserves full entity serial handles for 98.7%–99.5% deep 630-field parity and exact Java byte counts on Patches 7.31 &amp; 7.39+.
           </p>
         </div>
 
         <div className="rounded-lg border border-zinc-200 bg-white p-5">
-          <h3 className="text-sm font-semibold text-zinc-900">03. Magic-Byte Zstd Sniffing &amp; 100% /blob Parity</h3>
+          <h3 className="text-sm font-semibold text-zinc-900">03. Magic-Byte Zstd Sniffing &amp; 100% 4-Way /blob Parity</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-            Match 9058656823 from <span className="font-mono text-xs text-zinc-800">odota/testfiles</span> carries a legacy <span className="font-mono text-xs text-zinc-800">.dem.bz2</span> extension while actually containing Zstandard frames. All three engines auto-detect compression via magic bytes and achieve 31/31 (100.0%) headline /blob parity across all 3 replays.
+            Match 9058656823 from <span className="font-mono text-xs text-zinc-800">odota/testfiles</span> carries a legacy <span className="font-mono text-xs text-zinc-800">.dem.bz2</span> extension while containing Zstandard frames. All four engines auto-detect compression via magic bytes and hit 31/31 (100.0%) headline /blob parity across all 3 replays.
           </p>
         </div>
       </section>

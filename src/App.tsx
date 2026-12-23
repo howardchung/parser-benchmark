@@ -10,9 +10,9 @@ type TabId = 'benchmarks' | 'parity' | 'parser' | 'code';
 
 const NAV_ITEMS: { id: TabId; label: string; icon: typeof BarChart3; breadcrumb: string }[] = [
   { id: 'benchmarks', label: '/blob Benchmarks', icon: BarChart3, breadcrumb: '/blob Benchmarks' },
-  { id: 'parity', label: '3-Way Parity', icon: CheckSquare, breadcrumb: '3-Way /blob Parity' },
+  { id: 'parity', label: '4-Way Parity', icon: CheckSquare, breadcrumb: '4-Way /blob Parity' },
   { id: 'parser', label: 'Live Parser', icon: Terminal, breadcrumb: 'Live Replay Parser' },
-  { id: 'code', label: 'Source Code', icon: Code2, breadcrumb: 'Go & Rust Source' },
+  { id: 'code', label: 'Source Code', icon: Code2, breadcrumb: 'Rust & Go Source' },
 ];
 
 export default function App() {
@@ -98,7 +98,8 @@ export default function App() {
 
         {report && (
           <div className="border-t border-zinc-200 p-4 text-xs text-zinc-500 space-y-1.5">
-            <div className="font-medium text-zinc-700">3-Way /blob Engines</div>
+            <div className="font-medium text-zinc-700">4-Way /blob Engines</div>
+            <div className="truncate">Rust 1.100 · blukai/haste</div>
             <div className="truncate">Rust 1.100 · source2-demo 0.6.2</div>
             <div className="truncate">Go 1.27.5 · dotabuff/manta</div>
             <div className="truncate">JDK 25 · clarity 5.2.0</div>

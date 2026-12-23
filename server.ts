@@ -15,8 +15,10 @@ const __dirname = path.dirname(__filename);
 const PORT = 3000;
 const GO_PARSER_ROOT = path.resolve(__dirname, 'go-parser');
 const RUST_PARSER_ROOT = path.resolve(__dirname, 'rust-parser');
+const RUST_HASTE_ROOT = path.resolve(__dirname, 'rust-haste-parser');
 const GO_BIN = path.resolve(GO_PARSER_ROOT, 'bin', 'odota-parser');
 const RUST_BIN = path.resolve(RUST_PARSER_ROOT, 'bin', 'odota-parser-rs');
+const HASTE_BIN = path.resolve(RUST_HASTE_ROOT, 'bin', 'odota-parser-haste');
 const RESULTS_JSON = path.resolve(GO_PARSER_ROOT, 'bench', 'results.json');
 const JAVA_BIN = '/tmp/toolchains/jdk/bin/java';
 const JAVA_JAR = '/tmp/ref/odota-parser/target/stats-0.1.0.jar';
@@ -41,12 +43,31 @@ const ALLOWED_REPLAYS: Record<string, { id: string; path: string; label: string 
 
 interface AllowedSourceEntry {
   id: string;
-  repo: 'go' | 'rust';
+  repo: 'haste' | 'go' | 'rust';
   root: string;
   relPath: string;
 }
 
 const ALLOWED_SOURCE_ENTRIES: AllowedSourceEntry[] = [
+  // Rust (blukai/haste)
+  { id: 'rust-haste-parser/Cargo.toml', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'Cargo.toml' },
+  { id: 'rust-haste-parser/src/main.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/main.rs' },
+  { id: 'rust-haste-parser/src/parser.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/parser.rs' },
+  { id: 'rust-haste-parser/src/stream.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/stream.rs' },
+  { id: 'rust-haste-parser/src/blob.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/blob.rs' },
+  { id: 'rust-haste-parser/src/entry.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/entry.rs' },
+  { id: 'rust-haste-parser/src/wards.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/wards.rs' },
+  { id: 'rust-haste-parser/src/visitors.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/visitors.rs' },
+  { id: 'rust-haste-parser/src/decompress.rs', repo: 'haste', root: RUST_HASTE_ROOT, relPath: 'src/decompress.rs' },
+  // Rust (source2-demo 0.6.2)
+  { id: 'rust-parser/Cargo.toml', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'Cargo.toml' },
+  { id: 'rust-parser/src/main.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/main.rs' },
+  { id: 'rust-parser/src/blob.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/blob.rs' },
+  { id: 'rust-parser/src/parser.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/parser.rs' },
+  { id: 'rust-parser/src/entry.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/entry.rs' },
+  { id: 'rust-parser/src/wards.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/wards.rs' },
+  { id: 'rust-parser/src/visitors.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/visitors.rs' },
+  { id: 'rust-parser/src/decompress.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/decompress.rs' },
   // Go 1.27.5 (dotabuff/manta)
   { id: 'go-parser/go.mod', repo: 'go', root: GO_PARSER_ROOT, relPath: 'go.mod' },
   { id: 'go-parser/cmd/odota-parser/main.go', repo: 'go', root: GO_PARSER_ROOT, relPath: 'cmd/odota-parser/main.go' },
@@ -59,15 +80,6 @@ const ALLOWED_SOURCE_ENTRIES: AllowedSourceEntry[] = [
   { id: 'go-parser/pkg/parser/decompress.go', repo: 'go', root: GO_PARSER_ROOT, relPath: 'pkg/parser/decompress.go' },
   { id: 'go-parser/pkg/parser/parser_test.go', repo: 'go', root: GO_PARSER_ROOT, relPath: 'pkg/parser/parser_test.go' },
   { id: 'go-parser/bench/run_benchmark.py', repo: 'go', root: GO_PARSER_ROOT, relPath: 'bench/run_benchmark.py' },
-  // Rust (source2-demo 0.6.2)
-  { id: 'rust-parser/Cargo.toml', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'Cargo.toml' },
-  { id: 'rust-parser/src/main.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/main.rs' },
-  { id: 'rust-parser/src/blob.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/blob.rs' },
-  { id: 'rust-parser/src/parser.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/parser.rs' },
-  { id: 'rust-parser/src/entry.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/entry.rs' },
-  { id: 'rust-parser/src/wards.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/wards.rs' },
-  { id: 'rust-parser/src/visitors.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/visitors.rs' },
-  { id: 'rust-parser/src/decompress.rs', repo: 'rust', root: RUST_PARSER_ROOT, relPath: 'src/decompress.rs' },
 ];
 
 const ALLOWED_SOURCE_MAP = new Map<string, AllowedSourceEntry>(
@@ -170,12 +182,12 @@ function summarizeBlob(rawJson: string) {
 }
 
 async function runParserFile(
-  engine: 'go' | 'rust',
+  engine: 'haste' | 'go' | 'rust',
   filePath: string,
   mode: 'stream' | 'buffer',
   format: 'blob' | 'ndjson'
 ) {
-  const bin = engine === 'rust' ? RUST_BIN : GO_BIN;
+  const bin = engine === 'haste' ? HASTE_BIN : engine === 'rust' ? RUST_BIN : GO_BIN;
   const ext = format === 'blob' ? 'json' : 'ndjson';
   const tmpOut = path.join(os.tmpdir(), `odota-${engine}-${crypto.randomBytes(8).toString('hex')}.${ext}`);
   const t0 = performance.now();
@@ -361,6 +373,16 @@ async function runHttpBlobBenchmark(
 }
 
 async function startServer() {
+  for (const bin of [HASTE_BIN, RUST_BIN, GO_BIN]) {
+    try {
+      if (fs.existsSync(bin)) {
+        fs.chmodSync(bin, 0o755);
+      }
+    } catch {
+      // Ignore chmod error on read-only mount
+    }
+  }
+
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
@@ -371,6 +393,7 @@ async function startServer() {
       res.json({
         ...data,
         capabilities: {
+          hasteBinaryAvailable: fs.existsSync(HASTE_BIN),
           rustBinaryAvailable: fs.existsSync(RUST_BIN),
           goBinaryAvailable: fs.existsSync(GO_BIN),
           javaJarAvailable: fs.existsSync(JAVA_BIN) && fs.existsSync(JAVA_JAR),
@@ -426,7 +449,8 @@ async function startServer() {
 
   app.post('/api/parse/sample', async (req, res) => {
     const replayId = typeof req.body?.replayId === 'string' ? req.body.replayId : '';
-    const engine = req.body?.engine === 'rust' ? 'rust' : 'go';
+    const engine: 'haste' | 'rust' | 'go' =
+      req.body?.engine === 'haste' ? 'haste' : req.body?.engine === 'rust' ? 'rust' : 'go';
     const mode = req.body?.mode === 'buffer' ? 'buffer' : 'stream';
     const format = req.body?.format === 'ndjson' ? 'ndjson' : 'blob';
     const replay = ALLOWED_REPLAYS[replayId];
@@ -434,14 +458,14 @@ async function startServer() {
       res.status(400).json({ error: 'Requested sample replay is unavailable on disk' });
       return;
     }
-    const targetBin = engine === 'rust' ? RUST_BIN : GO_BIN;
+    const targetBin = engine === 'haste' ? HASTE_BIN : engine === 'rust' ? RUST_BIN : GO_BIN;
     if (!fs.existsSync(targetBin)) {
       res.status(503).json({ error: `Compiled ${engine} binary not found` });
       return;
     }
     try {
       const stat = fs.statSync(replay.path);
-      const effectiveMode = engine === 'rust' ? 'buffer' : mode;
+      const effectiveMode = engine === 'haste' ? 'stream' : engine === 'rust' ? 'buffer' : mode;
       const result = await runParserFile(engine, replay.path, effectiveMode, format);
       res.json({
         source: replay.label,
@@ -465,10 +489,11 @@ async function startServer() {
     '/api/parse/upload',
     express.raw({ type: 'application/octet-stream', limit: '100mb' }),
     async (req, res) => {
-      const engine = req.query.engine === 'rust' ? 'rust' : 'go';
+      const engine: 'haste' | 'rust' | 'go' =
+        req.query.engine === 'haste' ? 'haste' : req.query.engine === 'rust' ? 'rust' : 'go';
       const mode = req.query.mode === 'buffer' ? 'buffer' : 'stream';
       const format = req.query.format === 'ndjson' ? 'ndjson' : 'blob';
-      const targetBin = engine === 'rust' ? RUST_BIN : GO_BIN;
+      const targetBin = engine === 'haste' ? HASTE_BIN : engine === 'rust' ? RUST_BIN : GO_BIN;
       if (!fs.existsSync(targetBin)) {
         res.status(503).json({ error: `Compiled ${engine} binary not found` });
         return;
@@ -481,7 +506,7 @@ async function startServer() {
       const tmpIn = path.join(os.tmpdir(), `odota-upload-${crypto.randomBytes(8).toString('hex')}.dem`);
       try {
         fs.writeFileSync(tmpIn, body);
-        const effectiveMode = engine === 'rust' ? 'buffer' : mode;
+        const effectiveMode = engine === 'haste' ? 'stream' : engine === 'rust' ? 'buffer' : mode;
         const result = await runParserFile(engine, tmpIn, effectiveMode, format);
         res.json({
           source: 'Uploaded replay',
@@ -532,6 +557,18 @@ async function startServer() {
       const loopback = await startLoopbackReplayServer(replayId, replay.path);
       replaySrv = loopback.server;
 
+      let rustHaste = null;
+      if (fs.existsSync(HASTE_BIN)) {
+        rustHaste = await runHttpBlobBenchmark(
+          HASTE_BIN,
+          ['-serve', '-port', '5629'],
+          process.env,
+          5629,
+          loopback.replayUrl,
+          loopback.sizeBytes
+        );
+      }
+
       let rust = null;
       if (fs.existsSync(RUST_BIN)) {
         rust = await runHttpBlobBenchmark(
@@ -547,7 +584,7 @@ async function startServer() {
       const goStream = await runHttpBlobBenchmark(
         GO_BIN,
         ['-serve', '-port', '5631', '-mode', 'stream'],
-        { ...process.env, GOMEMLIMIT: '1800MiB' },
+        { ...process.env, GOMEMLIMIT: '1400MiB' },
         5631,
         loopback.replayUrl,
         loopback.sizeBytes
@@ -557,7 +594,7 @@ async function startServer() {
       if (fs.existsSync(JAVA_BIN) && fs.existsSync(JAVA_JAR)) {
         javaFiltered = await runHttpBlobBenchmark(
           JAVA_BIN,
-          ['-Xmx1800m', '-jar', JAVA_JAR],
+          ['-Xmx1400m', '-jar', JAVA_JAR],
           { ...process.env, PORT: '5632' },
           5632,
           loopback.replayUrl,
@@ -570,6 +607,7 @@ async function startServer() {
         label: replay.label,
         endpoint: 'GET /blob?replay_url=...',
         timestamp: new Date().toISOString(),
+        rustHaste,
         rust,
         goStream,
         javaFiltered,
@@ -600,7 +638,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`odota/parser 3-Way /blob Benchmark Workbench running at http://0.0.0.0:${PORT}`);
+    console.log(`odota/parser 4-Way /blob Benchmark Workbench running at http://0.0.0.0:${PORT}`);
   });
 }
 

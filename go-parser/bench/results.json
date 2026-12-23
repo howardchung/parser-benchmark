@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-12-23T08:06:03Z",
+  "generated_at": "2026-12-23T11:26:46Z",
   "target_endpoint": "GET /blob?replay_url=http://127.0.0.1:5690/<match_id>.dem",
   "environment": {
     "cpu": "unknown",
     "cores": 2,
     "os": "Linux 4.19.0-gvisor (x86_64)",
-    "rust_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rust_version": "rustc 1.100.1",
+    "haste_library": "blukai/haste (rev 9247535f, streaming)",
     "rust_library": "Rupas1k/source2-demo v0.6.2 (mimalloc)",
     "go_version": "go1.27.5 linux/amd64",
     "go_library": "dotabuff/manta (v1.4.7+2026-10-23)",
@@ -13,8 +14,9 @@
     "java_library": "odota/parser + skadistats/clarity 5.2.0",
     "warm_iterations": 3,
     "binary_sizes_mb": {
+      "rust_haste": 2.62,
       "rust": 2.95,
-      "go": 34.36,
+      "go": 23.95,
       "java_jar": 28.25
     }
   },
@@ -40,223 +42,407 @@
       "blob_bytes": 254142,
       "duration_min": 37,
       "teamfights": 15
+    },
+    {
+      "id": "9058656823",
+      "label": "Match 9058656823 (odota/testfiles, Zstd .dem.bz2, Build 6966)",
+      "patch": "7.40+",
+      "build": 6966,
+      "size_bytes": 95875959,
+      "size_mb": 91.43,
+      "blob_bytes": 333368,
+      "duration_min": 64,
+      "teamfights": 10
     }
   ],
   "engines": {
+    "rust_haste": {
+      "name": "Rust (blukai/haste)",
+      "endpoint": "GET /blob?replay_url=...",
+      "startup_ms": 16.62,
+      "peak_rss_mb": 469.2,
+      "replays": {
+        "6492864631": {
+          "cold_ms": 691.13,
+          "warm_runs_ms": [
+            664.41,
+            638.76,
+            671.52
+          ],
+          "warm_mean_ms": 658.23,
+          "warm_median_ms": 664.41,
+          "warm_min_ms": 638.76,
+          "warm_max_ms": 671.52,
+          "throughput_mb_s": 36.82,
+          "blob_bytes": 158801,
+          "peak_rss_mb": 127.65
+        },
+        "8552595443": {
+          "cold_ms": 2023.54,
+          "warm_runs_ms": [
+            1955.49,
+            2039.13,
+            1858.91
+          ],
+          "warm_mean_ms": 1951.18,
+          "warm_median_ms": 1955.49,
+          "warm_min_ms": 1858.91,
+          "warm_max_ms": 2039.13,
+          "throughput_mb_s": 34.38,
+          "blob_bytes": 253629,
+          "peak_rss_mb": 224.62
+        },
+        "9058656823": {
+          "cold_ms": 4628.71,
+          "warm_runs_ms": [
+            4590.47,
+            4471.37,
+            4469.46
+          ],
+          "warm_mean_ms": 4510.43,
+          "warm_median_ms": 4471.37,
+          "warm_min_ms": 4469.46,
+          "warm_max_ms": 4590.47,
+          "throughput_mb_s": 20.27,
+          "blob_bytes": 332280,
+          "peak_rss_mb": 469.2
+        }
+      }
+    },
     "rust_source2_demo": {
       "name": "Rust (source2-demo 0.6.2)",
       "endpoint": "GET /blob?replay_url=...",
-      "startup_ms": 16.53,
-      "peak_rss_mb": 472.89,
+      "startup_ms": 16.04,
+      "peak_rss_mb": 824.07,
       "replays": {
         "6492864631": {
-          "cold_ms": 1032.27,
+          "cold_ms": 988.55,
           "warm_runs_ms": [
-            1042.48,
-            822.59,
-            874.54
+            825.96,
+            764.65,
+            726.61
           ],
-          "warm_mean_ms": 913.2,
-          "warm_median_ms": 874.54,
-          "warm_min_ms": 822.59,
-          "warm_max_ms": 1042.48,
-          "throughput_mb_s": 26.54,
+          "warm_mean_ms": 772.41,
+          "warm_median_ms": 764.65,
+          "warm_min_ms": 726.61,
+          "warm_max_ms": 825.96,
+          "throughput_mb_s": 31.38,
           "blob_bytes": 159054,
-          "peak_rss_mb": 177.58
+          "peak_rss_mb": 180.7
         },
         "8552595443": {
-          "cold_ms": 3782.97,
+          "cold_ms": 3786.88,
           "warm_runs_ms": [
-            4014.25,
-            3997.88,
-            4152.48
+            3785.52,
+            3783.72,
+            4026.72
           ],
-          "warm_mean_ms": 4054.87,
-          "warm_median_ms": 4014.25,
-          "warm_min_ms": 3997.88,
-          "warm_max_ms": 4152.48,
-          "throughput_mb_s": 16.54,
+          "warm_mean_ms": 3865.32,
+          "warm_median_ms": 3785.52,
+          "warm_min_ms": 3783.72,
+          "warm_max_ms": 4026.72,
+          "throughput_mb_s": 17.36,
           "blob_bytes": 254118,
-          "peak_rss_mb": 472.89
+          "peak_rss_mb": 473.32
+        },
+        "9058656823": {
+          "cold_ms": 8506.95,
+          "warm_runs_ms": [
+            8730.6,
+            8643.24,
+            8764.68
+          ],
+          "warm_mean_ms": 8712.84,
+          "warm_median_ms": 8730.6,
+          "warm_min_ms": 8643.24,
+          "warm_max_ms": 8764.68,
+          "throughput_mb_s": 10.49,
+          "blob_bytes": 333360,
+          "peak_rss_mb": 824.07
         }
       }
     },
     "go_stream": {
       "name": "Go 1.27.5 (dotabuff/manta) \u2014 Stream",
       "endpoint": "GET /blob?replay_url=...",
-      "startup_ms": 50.56,
-      "peak_rss_mb": 530.39,
+      "startup_ms": 31.41,
+      "peak_rss_mb": 1441.18,
       "replays": {
         "6492864631": {
-          "cold_ms": 1201.89,
+          "cold_ms": 1149.99,
           "warm_runs_ms": [
-            1021.56,
-            1070.35,
-            1079.49
+            1041.9,
+            1150.99,
+            838.89
           ],
-          "warm_mean_ms": 1057.13,
-          "warm_median_ms": 1070.35,
-          "warm_min_ms": 1021.56,
-          "warm_max_ms": 1079.49,
-          "throughput_mb_s": 22.93,
+          "warm_mean_ms": 1010.59,
+          "warm_median_ms": 1041.9,
+          "warm_min_ms": 838.89,
+          "warm_max_ms": 1150.99,
+          "throughput_mb_s": 23.98,
           "blob_bytes": 158912,
-          "peak_rss_mb": 371.09
+          "peak_rss_mb": 373.43
         },
         "8552595443": {
-          "cold_ms": 3706.67,
+          "cold_ms": 3416.67,
           "warm_runs_ms": [
-            2908.45,
-            2912.46,
-            2716.74
+            2658.25,
+            2618.37,
+            2507.68
           ],
-          "warm_mean_ms": 2845.88,
-          "warm_median_ms": 2908.45,
-          "warm_min_ms": 2716.74,
-          "warm_max_ms": 2912.46,
-          "throughput_mb_s": 23.57,
+          "warm_mean_ms": 2594.77,
+          "warm_median_ms": 2618.37,
+          "warm_min_ms": 2507.68,
+          "warm_max_ms": 2658.25,
+          "throughput_mb_s": 25.85,
           "blob_bytes": 253810,
-          "peak_rss_mb": 530.39
+          "peak_rss_mb": 558.99
+        },
+        "9058656823": {
+          "cold_ms": 10330.1,
+          "warm_runs_ms": [
+            6952.3,
+            9543.15,
+            6348.88
+          ],
+          "warm_mean_ms": 7614.78,
+          "warm_median_ms": 6952.3,
+          "warm_min_ms": 6348.88,
+          "warm_max_ms": 9543.15,
+          "throughput_mb_s": 12.01,
+          "blob_bytes": 332749,
+          "peak_rss_mb": 1441.18
         }
       }
     },
     "go_buffer": {
       "name": "Go 1.27.5 (dotabuff/manta) \u2014 Buffer",
       "endpoint": "GET /blob?replay_url=...",
-      "startup_ms": 49.73,
-      "peak_rss_mb": 559.66,
+      "startup_ms": 33.89,
+      "peak_rss_mb": 1447.34,
       "replays": {
         "6492864631": {
-          "cold_ms": 1557.41,
+          "cold_ms": 1486.07,
           "warm_runs_ms": [
-            1067.53,
-            1012.53,
-            1066.83
+            1046.19,
+            991.85,
+            903.17
           ],
-          "warm_mean_ms": 1048.96,
-          "warm_median_ms": 1066.83,
-          "warm_min_ms": 1012.53,
-          "warm_max_ms": 1067.53,
-          "throughput_mb_s": 23.11,
+          "warm_mean_ms": 980.4,
+          "warm_median_ms": 991.85,
+          "warm_min_ms": 903.17,
+          "warm_max_ms": 1046.19,
+          "throughput_mb_s": 24.72,
           "blob_bytes": 158912,
-          "peak_rss_mb": 444.98
+          "peak_rss_mb": 365.55
         },
         "8552595443": {
-          "cold_ms": 3368.28,
+          "cold_ms": 3085.82,
           "warm_runs_ms": [
-            3262.98,
-            3242.54,
-            3062.52
+            2763.01,
+            3241.11,
+            4424.44
           ],
-          "warm_mean_ms": 3189.35,
-          "warm_median_ms": 3242.54,
-          "warm_min_ms": 3062.52,
-          "warm_max_ms": 3262.98,
-          "throughput_mb_s": 21.03,
+          "warm_mean_ms": 3476.19,
+          "warm_median_ms": 3241.11,
+          "warm_min_ms": 2763.01,
+          "warm_max_ms": 4424.44,
+          "throughput_mb_s": 19.3,
           "blob_bytes": 253810,
-          "peak_rss_mb": 559.66
+          "peak_rss_mb": 691.93
+        },
+        "9058656823": {
+          "cold_ms": 9827.03,
+          "warm_runs_ms": [
+            8976.32,
+            8646.86,
+            9579.04
+          ],
+          "warm_mean_ms": 9067.41,
+          "warm_median_ms": 8976.32,
+          "warm_min_ms": 8646.86,
+          "warm_max_ms": 9579.04,
+          "throughput_mb_s": 10.08,
+          "blob_bytes": 332749,
+          "peak_rss_mb": 1447.34
         }
       }
     },
     "java_filtered": {
       "name": "Java (skadistats/clarity 5.2.0) \u2014 Filtered",
       "endpoint": "GET /blob?replay_url=...",
-      "startup_ms": 527.33,
-      "peak_rss_mb": 586.93,
+      "startup_ms": 475.15,
+      "peak_rss_mb": 805.09,
       "replays": {
         "6492864631": {
-          "cold_ms": 4069.72,
+          "cold_ms": 3912.94,
           "warm_runs_ms": [
-            2051.61,
-            1497.84,
-            1547.93
+            1927.97,
+            1543.25,
+            1421.79
           ],
-          "warm_mean_ms": 1699.13,
-          "warm_median_ms": 1547.93,
-          "warm_min_ms": 1497.84,
-          "warm_max_ms": 2051.61,
-          "throughput_mb_s": 14.26,
+          "warm_mean_ms": 1631.0,
+          "warm_median_ms": 1543.25,
+          "warm_min_ms": 1421.79,
+          "warm_max_ms": 1927.97,
+          "throughput_mb_s": 14.86,
           "blob_bytes": 159054,
-          "peak_rss_mb": 491.91
+          "peak_rss_mb": 552.72
         },
         "8552595443": {
-          "cold_ms": 4167.01,
+          "cold_ms": 4191.42,
           "warm_runs_ms": [
-            3696.23,
-            3870.24,
-            3576.94
+            3606.27,
+            3323.12,
+            3548.26
           ],
-          "warm_mean_ms": 3714.47,
-          "warm_median_ms": 3696.23,
-          "warm_min_ms": 3576.94,
-          "warm_max_ms": 3870.24,
-          "throughput_mb_s": 18.06,
+          "warm_mean_ms": 3492.55,
+          "warm_median_ms": 3548.26,
+          "warm_min_ms": 3323.12,
+          "warm_max_ms": 3606.27,
+          "throughput_mb_s": 19.21,
           "blob_bytes": 254118,
-          "peak_rss_mb": 586.93
+          "peak_rss_mb": 679.39
+        },
+        "9058656823": {
+          "cold_ms": 9912.65,
+          "warm_runs_ms": [
+            8863.45,
+            8847.36,
+            8363.98
+          ],
+          "warm_mean_ms": 8691.6,
+          "warm_median_ms": 8847.36,
+          "warm_min_ms": 8363.98,
+          "warm_max_ms": 8863.45,
+          "throughput_mb_s": 10.52,
+          "blob_bytes": 333365,
+          "peak_rss_mb": 805.09
         }
       }
     },
     "java_unfiltered": {
       "name": "Java (skadistats/clarity 5.2.0) \u2014 Full Decode",
       "endpoint": "GET /blob?replay_url=...",
-      "startup_ms": 499.4,
-      "peak_rss_mb": 570.23,
+      "startup_ms": 568.52,
+      "peak_rss_mb": 953.81,
       "replays": {
         "6492864631": {
-          "cold_ms": 4053.09,
+          "cold_ms": 4065.74,
           "warm_runs_ms": [
-            2337.05,
-            1700.77,
-            1512.22
+            2209.47,
+            1744.0,
+            1523.9
           ],
-          "warm_mean_ms": 1850.01,
-          "warm_median_ms": 1700.77,
-          "warm_min_ms": 1512.22,
-          "warm_max_ms": 2337.05,
-          "throughput_mb_s": 13.1,
+          "warm_mean_ms": 1825.79,
+          "warm_median_ms": 1744.0,
+          "warm_min_ms": 1523.9,
+          "warm_max_ms": 2209.47,
+          "throughput_mb_s": 13.27,
           "blob_bytes": 159054,
-          "peak_rss_mb": 460.61
+          "peak_rss_mb": 503.23
         },
         "8552595443": {
-          "cold_ms": 5874.15,
+          "cold_ms": 4899.94,
           "warm_runs_ms": [
-            4105.94,
-            4211.08,
-            4061.26
+            4126.59,
+            3736.44,
+            4394.12
           ],
-          "warm_mean_ms": 4126.09,
-          "warm_median_ms": 4105.94,
-          "warm_min_ms": 4061.26,
-          "warm_max_ms": 4211.08,
-          "throughput_mb_s": 16.26,
+          "warm_mean_ms": 4085.72,
+          "warm_median_ms": 4126.59,
+          "warm_min_ms": 3736.44,
+          "warm_max_ms": 4394.12,
+          "throughput_mb_s": 16.42,
           "blob_bytes": 254118,
-          "peak_rss_mb": 570.23
+          "peak_rss_mb": 732.8
+        },
+        "9058656823": {
+          "cold_ms": 11231.91,
+          "warm_runs_ms": [
+            9944.1,
+            9878.32,
+            10071.15
+          ],
+          "warm_mean_ms": 9964.52,
+          "warm_median_ms": 9944.1,
+          "warm_min_ms": 9878.32,
+          "warm_max_ms": 10071.15,
+          "throughput_mb_s": 9.18,
+          "blob_bytes": 333365,
+          "peak_rss_mb": 953.81
         }
       }
     }
   },
   "cli": {
-    "rust": {
-      "name": "Rust CLI (-blob)",
+    "rust_haste": {
+      "name": "Rust CLI \u00b7 haste (-blob)",
       "replays": {
         "6492864631": {
           "runs_ms": [
-            1080.7,
-            1009.03,
-            1021.72
+            696.44,
+            661.86,
+            656.05
           ],
-          "mean_ms": 1037.15,
-          "min_ms": 1009.03,
-          "throughput_mb_s": 23.37
+          "mean_ms": 671.45,
+          "min_ms": 656.05,
+          "throughput_mb_s": 36.1
         },
         "8552595443": {
           "runs_ms": [
-            4172.71,
-            4083.73,
-            4148.09
+            1758.66,
+            1765.76,
+            1887.53
           ],
-          "mean_ms": 4134.84,
-          "min_ms": 4083.73,
-          "throughput_mb_s": 16.22
+          "mean_ms": 1803.98,
+          "min_ms": 1758.66,
+          "throughput_mb_s": 37.19
+        },
+        "9058656823": {
+          "runs_ms": [
+            4712.1,
+            4765.33,
+            4371.71
+          ],
+          "mean_ms": 4616.38,
+          "min_ms": 4371.71,
+          "throughput_mb_s": 19.81
+        }
+      }
+    },
+    "rust": {
+      "name": "Rust CLI \u00b7 source2-demo (-blob)",
+      "replays": {
+        "6492864631": {
+          "runs_ms": [
+            1002.24,
+            1026.87,
+            998.01
+          ],
+          "mean_ms": 1009.04,
+          "min_ms": 998.01,
+          "throughput_mb_s": 24.02
+        },
+        "8552595443": {
+          "runs_ms": [
+            3809.89,
+            3967.45,
+            3934.67
+          ],
+          "mean_ms": 3904.0,
+          "min_ms": 3809.89,
+          "throughput_mb_s": 17.18
+        },
+        "9058656823": {
+          "runs_ms": [
+            8668.06,
+            9165.34,
+            9163.68
+          ],
+          "mean_ms": 8999.03,
+          "min_ms": 8668.06,
+          "throughput_mb_s": 10.16
         }
       }
     },
@@ -265,23 +451,33 @@
       "replays": {
         "6492864631": {
           "runs_ms": [
-            1140.48,
-            1157.51,
-            1173.79
+            1413.03,
+            1130.92,
+            1181.92
           ],
-          "mean_ms": 1157.26,
-          "min_ms": 1140.48,
-          "throughput_mb_s": 20.94
+          "mean_ms": 1241.96,
+          "min_ms": 1130.92,
+          "throughput_mb_s": 19.51
         },
         "8552595443": {
           "runs_ms": [
-            3992.68,
-            4049.53,
-            4220.33
+            3828.34,
+            4452.72,
+            4021.96
           ],
-          "mean_ms": 4087.51,
-          "min_ms": 3992.68,
-          "throughput_mb_s": 16.41
+          "mean_ms": 4101.01,
+          "min_ms": 3828.34,
+          "throughput_mb_s": 16.36
+        },
+        "9058656823": {
+          "runs_ms": [
+            13771.56,
+            12723.63,
+            12335.95
+          ],
+          "mean_ms": 12943.71,
+          "min_ms": 12335.95,
+          "throughput_mb_s": 7.06
         }
       }
     }
@@ -291,11 +487,20 @@
       "metrics_matched": 31,
       "metrics_total": 31,
       "metric_parity_pct": 100.0,
+      "haste_exact_fields": 607,
       "rust_exact_fields": 627,
       "go_exact_fields": 627,
       "total_blob_fields": 630,
+      "haste_field_parity_pct": 96.35,
       "rust_field_parity_pct": 99.52,
       "go_field_parity_pct": 99.52,
+      "haste_differing_fields": [
+        "players[].purchase_log",
+        "players[].sen_left_log",
+        "players[].sen_log",
+        "players[].obs_left_log",
+        "players[].obs_log"
+      ],
       "rust_differing_fields": [
         "players[].sen_log",
         "players[].sen_left_log"
@@ -306,6 +511,7 @@
       "java_blob_bytes": 159062,
       "go_blob_bytes": 158920,
       "rust_blob_bytes": 159062,
+      "haste_blob_bytes": 158809,
       "rows": [
         {
           "key": "version",
@@ -314,6 +520,7 @@
           "java": 22,
           "go": 22,
           "rust": 22,
+          "haste": 22,
           "exact_match": true
         },
         {
@@ -323,6 +530,7 @@
           "java": "(18, -20762)",
           "go": "(18, -20762)",
           "rust": "(18, -20762)",
+          "haste": "(18, -20762)",
           "exact_match": true
         },
         {
@@ -332,6 +540,7 @@
           "java": "(18, -29668)",
           "go": "(18, -29668)",
           "rust": "(18, -29668)",
+          "haste": "(18, -29668)",
           "exact_match": true
         },
         {
@@ -341,6 +550,7 @@
           "java": "(8, 28, 85875)",
           "go": "(8, 28, 85875)",
           "rust": "(8, 28, 85875)",
+          "haste": "(8, 28, 85875)",
           "exact_match": true
         },
         {
@@ -350,6 +560,7 @@
           "java": 15,
           "go": 15,
           "rust": 15,
+          "haste": 15,
           "exact_match": true
         },
         {
@@ -359,6 +570,7 @@
           "java": 67,
           "go": 67,
           "rust": 67,
+          "haste": 67,
           "exact_match": true
         },
         {
@@ -368,6 +580,7 @@
           "java": 0,
           "go": 0,
           "rust": 0,
+          "haste": 0,
           "exact_match": true
         },
         {
@@ -377,6 +590,7 @@
           "java": 54,
           "go": 54,
           "rust": 54,
+          "haste": 54,
           "exact_match": true
         },
         {
@@ -386,6 +600,7 @@
           "java": 142210,
           "go": 142210,
           "rust": 142210,
+          "haste": 142210,
           "exact_match": true
         },
         {
@@ -395,6 +610,7 @@
           "java": 216842,
           "go": 216842,
           "rust": 216842,
+          "haste": 216842,
           "exact_match": true
         },
         {
@@ -404,6 +620,7 @@
           "java": 511,
           "go": 511,
           "rust": 511,
+          "haste": 511,
           "exact_match": true
         },
         {
@@ -413,6 +630,7 @@
           "java": 37,
           "go": 37,
           "rust": 37,
+          "haste": 37,
           "exact_match": true
         },
         {
@@ -422,6 +640,7 @@
           "java": 140311,
           "go": 140311,
           "rust": 140311,
+          "haste": 140311,
           "exact_match": true
         },
         {
@@ -431,6 +650,7 @@
           "java": 0,
           "go": 0,
           "rust": 0,
+          "haste": 0,
           "exact_match": true
         },
         {
@@ -440,6 +660,7 @@
           "java": 5953,
           "go": 5953,
           "rust": 5953,
+          "haste": 5953,
           "exact_match": true
         },
         {
@@ -449,6 +670,7 @@
           "java": 44,
           "go": 44,
           "rust": 44,
+          "haste": 44,
           "exact_match": true
         },
         {
@@ -458,6 +680,7 @@
           "java": 46,
           "go": 46,
           "rust": 46,
+          "haste": 46,
           "exact_match": true
         },
         {
@@ -467,6 +690,7 @@
           "java": 76,
           "go": 76,
           "rust": 76,
+          "haste": 76,
           "exact_match": true
         },
         {
@@ -476,6 +700,7 @@
           "java": 353,
           "go": 353,
           "rust": 353,
+          "haste": 353,
           "exact_match": true
         },
         {
@@ -485,6 +710,7 @@
           "java": 17,
           "go": 17,
           "rust": 17,
+          "haste": 17,
           "exact_match": true
         },
         {
@@ -494,6 +720,7 @@
           "java": 27,
           "go": 27,
           "rust": 27,
+          "haste": 27,
           "exact_match": true
         },
         {
@@ -503,6 +730,7 @@
           "java": 21,
           "go": 21,
           "rust": 21,
+          "haste": 21,
           "exact_match": true
         },
         {
@@ -512,6 +740,7 @@
           "java": 1,
           "go": 1,
           "rust": 1,
+          "haste": 1,
           "exact_match": true
         },
         {
@@ -521,6 +750,7 @@
           "java": 0,
           "go": 0,
           "rust": 0,
+          "haste": 0,
           "exact_match": true
         },
         {
@@ -530,6 +760,7 @@
           "java": 51555,
           "go": 51555,
           "rust": 51555,
+          "haste": 51555,
           "exact_match": true
         },
         {
@@ -539,6 +770,7 @@
           "java": 28,
           "go": 28,
           "rust": 28,
+          "haste": 28,
           "exact_match": true
         },
         {
@@ -548,6 +780,7 @@
           "java": 489289,
           "go": 489289,
           "rust": 489289,
+          "haste": 489289,
           "exact_match": true
         },
         {
@@ -557,6 +790,7 @@
           "java": 662,
           "go": 662,
           "rust": 662,
+          "haste": 662,
           "exact_match": true
         },
         {
@@ -566,6 +800,7 @@
           "java": 533,
           "go": 533,
           "rust": 533,
+          "haste": 533,
           "exact_match": true
         },
         {
@@ -575,6 +810,7 @@
           "java": 120723,
           "go": 120723,
           "rust": 120723,
+          "haste": 120723,
           "exact_match": true
         },
         {
@@ -584,6 +820,7 @@
           "java": 243326,
           "go": 243326,
           "rust": 243326,
+          "haste": 243326,
           "exact_match": true
         }
       ]
@@ -592,11 +829,19 @@
       "metrics_matched": 31,
       "metrics_total": 31,
       "metric_parity_pct": 100.0,
+      "haste_exact_fields": 604,
       "rust_exact_fields": 626,
       "go_exact_fields": 617,
       "total_blob_fields": 630,
+      "haste_field_parity_pct": 95.87,
       "rust_field_parity_pct": 99.37,
       "go_field_parity_pct": 97.94,
+      "haste_differing_fields": [
+        "players[].obs_left_log",
+        "players[].obs_log",
+        "players[].sen_left_log",
+        "players[].sen_log"
+      ],
       "rust_differing_fields": [
         "players[].obs_log",
         "players[].sen_log",
@@ -613,6 +858,7 @@
       "java_blob_bytes": 254142,
       "go_blob_bytes": 253834,
       "rust_blob_bytes": 254142,
+      "haste_blob_bytes": 253653,
       "rows": [
         {
           "key": "version",
@@ -621,6 +867,7 @@
           "java": 22,
           "go": 22,
           "rust": 22,
+          "haste": 22,
           "exact_match": true
         },
         {
@@ -630,6 +877,7 @@
           "java": "(37, -34976)",
           "go": "(37, -34976)",
           "rust": "(37, -34976)",
+          "haste": "(37, -34976)",
           "exact_match": true
         },
         {
@@ -639,6 +887,7 @@
           "java": "(37, -25106)",
           "go": "(37, -25106)",
           "rust": "(37, -25106)",
+          "haste": "(37, -25106)",
           "exact_match": true
         },
         {
@@ -648,6 +897,7 @@
           "java": "(15, 66, 271401)",
           "go": "(15, 66, 271401)",
           "rust": "(15, 66, 271401)",
+          "haste": "(15, 66, 271401)",
           "exact_match": true
         },
         {
@@ -657,6 +907,7 @@
           "java": 18,
           "go": 18,
           "rust": 18,
+          "haste": 18,
           "exact_match": true
         },
         {
@@ -666,6 +917,7 @@
           "java": 33,
           "go": 33,
           "rust": 33,
+          "haste": 33,
           "exact_match": true
         },
         {
@@ -675,6 +927,7 @@
           "java": 0,
           "go": 0,
           "rust": 0,
+          "haste": 0,
           "exact_match": true
         },
         {
@@ -684,6 +937,7 @@
           "java": 65,
           "go": 65,
           "rust": 65,
+          "haste": 65,
           "exact_match": true
         },
         {
@@ -693,6 +947,7 @@
           "java": 426280,
           "go": 426280,
           "rust": 426280,
+          "haste": 426280,
           "exact_match": true
         },
         {
@@ -702,6 +957,7 @@
           "java": 618894,
           "go": 618894,
           "rust": 618894,
+          "haste": 618894,
           "exact_match": true
         },
         {
@@ -711,6 +967,7 @@
           "java": 1471,
           "go": 1471,
           "rust": 1471,
+          "haste": 1471,
           "exact_match": true
         },
         {
@@ -720,6 +977,7 @@
           "java": 32,
           "go": 32,
           "rust": 32,
+          "haste": 32,
           "exact_match": true
         },
         {
@@ -729,6 +987,7 @@
           "java": 409461,
           "go": 409461,
           "rust": 409461,
+          "haste": 409461,
           "exact_match": true
         },
         {
@@ -738,6 +997,7 @@
           "java": 378272,
           "go": 378272,
           "rust": 378272,
+          "haste": 378272,
           "exact_match": true
         },
         {
@@ -747,6 +1007,7 @@
           "java": 4322,
           "go": 4322,
           "rust": 4322,
+          "haste": 4322,
           "exact_match": true
         },
         {
@@ -756,6 +1017,7 @@
           "java": 89,
           "go": 89,
           "rust": 89,
+          "haste": 89,
           "exact_match": true
         },
         {
@@ -765,6 +1027,7 @@
           "java": 93,
           "go": 93,
           "rust": 93,
+          "haste": 93,
           "exact_match": true
         },
         {
@@ -774,6 +1037,7 @@
           "java": 165,
           "go": 165,
           "rust": 165,
+          "haste": 165,
           "exact_match": true
         },
         {
@@ -783,6 +1047,7 @@
           "java": 645,
           "go": 645,
           "rust": 645,
+          "haste": 645,
           "exact_match": true
         },
         {
@@ -792,6 +1057,7 @@
           "java": 28,
           "go": 28,
           "rust": 28,
+          "haste": 28,
           "exact_match": true
         },
         {
@@ -801,6 +1067,7 @@
           "java": 44,
           "go": 44,
           "rust": 44,
+          "haste": 44,
           "exact_match": true
         },
         {
@@ -810,6 +1077,7 @@
           "java": 41,
           "go": 41,
           "rust": 41,
+          "haste": 41,
           "exact_match": true
         },
         {
@@ -819,6 +1087,7 @@
           "java": 2,
           "go": 2,
           "rust": 2,
+          "haste": 2,
           "exact_match": true
         },
         {
@@ -828,6 +1097,7 @@
           "java": 46,
           "go": 46,
           "rust": 46,
+          "haste": 46,
           "exact_match": true
         },
         {
@@ -837,6 +1107,7 @@
           "java": 81344,
           "go": 81344,
           "rust": 81344,
+          "haste": 81344,
           "exact_match": true
         },
         {
@@ -846,6 +1117,7 @@
           "java": 77,
           "go": 77,
           "rust": 77,
+          "haste": 77,
           "exact_match": true
         },
         {
@@ -855,6 +1127,7 @@
           "java": 1534736,
           "go": 1534736,
           "rust": 1534736,
+          "haste": 1534736,
           "exact_match": true
         },
         {
@@ -864,6 +1137,7 @@
           "java": 1558,
           "go": 1558,
           "rust": 1558,
+          "haste": 1558,
           "exact_match": true
         },
         {
@@ -873,6 +1147,7 @@
           "java": 965,
           "go": 965,
           "rust": 965,
+          "haste": 965,
           "exact_match": true
         },
         {
@@ -882,6 +1157,7 @@
           "java": 390008,
           "go": 390008,
           "rust": 390008,
+          "haste": 390008,
           "exact_match": true
         },
         {
@@ -891,6 +1167,357 @@
           "java": 618894,
           "go": 618894,
           "rust": 618894,
+          "haste": 618894,
+          "exact_match": true
+        }
+      ]
+    },
+    "9058656823": {
+      "metrics_matched": 31,
+      "metrics_total": 31,
+      "metric_parity_pct": 100.0,
+      "haste_exact_fields": 604,
+      "rust_exact_fields": 622,
+      "go_exact_fields": 605,
+      "total_blob_fields": 630,
+      "haste_field_parity_pct": 95.87,
+      "rust_field_parity_pct": 98.73,
+      "go_field_parity_pct": 96.03,
+      "haste_differing_fields": [
+        "players[].obs_left_log",
+        "players[].obs_log",
+        "players[].sen_left_log",
+        "players[].sen_log"
+      ],
+      "rust_differing_fields": [
+        "players[].obs_left_log",
+        "players[].obs_log",
+        "players[].sen_log"
+      ],
+      "go_differing_fields": [
+        "chat",
+        "objectives",
+        "players[].runes_log",
+        "players[].neutral_item_history",
+        "players[].obs_left_log",
+        "players[].obs_log",
+        "players[].sen_left_log",
+        "players[].sen_log",
+        "players[].assists_log"
+      ],
+      "java_blob_bytes": 333368,
+      "go_blob_bytes": 332752,
+      "rust_blob_bytes": 333368,
+      "haste_blob_bytes": 332288,
+      "rows": [
+        {
+          "key": "version",
+          "label": "Blob Schema Version",
+          "category": "top",
+          "java": 22,
+          "go": 22,
+          "rust": 22,
+          "haste": 22,
+          "exact_match": true
+        },
+        {
+          "key": "radiant_gold_adv",
+          "label": "Radiant Gold Advantage Curve (len, final)",
+          "category": "top",
+          "java": "(64, 4634)",
+          "go": "(64, 4634)",
+          "rust": "(64, 4634)",
+          "haste": "(64, 4634)",
+          "exact_match": true
+        },
+        {
+          "key": "radiant_xp_adv",
+          "label": "Radiant XP Advantage Curve (len, final)",
+          "category": "top",
+          "java": "(64, -19914)",
+          "go": "(64, -19914)",
+          "rust": "(64, -19914)",
+          "haste": "(64, -19914)",
+          "exact_match": true
+        },
+        {
+          "key": "teamfights",
+          "label": "Teamfights (count, deaths, hero dmg)",
+          "category": "top",
+          "java": "(10, 49, 190506)",
+          "go": "(10, 49, 190506)",
+          "rust": "(10, 49, 190506)",
+          "haste": "(10, 49, 190506)",
+          "exact_match": true
+        },
+        {
+          "key": "objectives",
+          "label": "Objectives (towers, Rosh, FB, Aegis)",
+          "category": "top",
+          "java": 41,
+          "go": 41,
+          "rust": 41,
+          "haste": 41,
+          "exact_match": true
+        },
+        {
+          "key": "chat",
+          "label": "Chat & Chatwheel Messages",
+          "category": "top",
+          "java": 91,
+          "go": 91,
+          "rust": 91,
+          "haste": 91,
+          "exact_match": true
+        },
+        {
+          "key": "pauses",
+          "label": "Game Pause Segments",
+          "category": "top",
+          "java": 7,
+          "go": 7,
+          "rust": 7,
+          "haste": 7,
+          "exact_match": true
+        },
+        {
+          "key": "cosmetics",
+          "label": "Equipped Hero Cosmetics",
+          "category": "top",
+          "java": 0,
+          "go": 0,
+          "rust": 0,
+          "haste": 0,
+          "exact_match": true
+        },
+        {
+          "key": "gold_t_final_sum",
+          "label": "Total Earned Gold (10-player sum)",
+          "category": "timeseries",
+          "java": 354280,
+          "go": 354280,
+          "rust": 354280,
+          "haste": 354280,
+          "exact_match": true
+        },
+        {
+          "key": "xp_t_final_sum",
+          "label": "Total Earned XP (10-player sum)",
+          "category": "timeseries",
+          "java": 483568,
+          "go": 483568,
+          "rust": 483568,
+          "haste": 483568,
+          "exact_match": true
+        },
+        {
+          "key": "lh_t_final_sum",
+          "label": "Last Hits (10-player sum)",
+          "category": "timeseries",
+          "java": 4252,
+          "go": 4252,
+          "rust": 4252,
+          "haste": 4252,
+          "exact_match": true
+        },
+        {
+          "key": "dn_t_final_sum",
+          "label": "Denies (10-player sum)",
+          "category": "timeseries",
+          "java": 94,
+          "go": 94,
+          "rust": 94,
+          "haste": 94,
+          "exact_match": true
+        },
+        {
+          "key": "networth_t_final_sum",
+          "label": "Net Worth (10-player sum)",
+          "category": "timeseries",
+          "java": 290964,
+          "go": 290964,
+          "rust": 290964,
+          "haste": 290964,
+          "exact_match": true
+        },
+        {
+          "key": "hero_damage_t_final_sum",
+          "label": "Hero Damage (10-player sum)",
+          "category": "timeseries",
+          "java": 369003,
+          "go": 369003,
+          "rust": 369003,
+          "haste": 369003,
+          "exact_match": true
+        },
+        {
+          "key": "hero_healing_t_final_sum",
+          "label": "Hero Healing (10-player sum)",
+          "category": "timeseries",
+          "java": 2093,
+          "go": 2093,
+          "rust": 2093,
+          "haste": 2093,
+          "exact_match": true
+        },
+        {
+          "key": "kills_log",
+          "label": "Hero Kills Log Entries",
+          "category": "logs",
+          "java": 81,
+          "go": 81,
+          "rust": 81,
+          "haste": 81,
+          "exact_match": true
+        },
+        {
+          "key": "deaths_log",
+          "label": "Hero Deaths Log Entries",
+          "category": "logs",
+          "java": 83,
+          "go": 83,
+          "rust": 83,
+          "haste": 83,
+          "exact_match": true
+        },
+        {
+          "key": "assists_log",
+          "label": "Hero Assists Log Entries",
+          "category": "logs",
+          "java": 227,
+          "go": 227,
+          "rust": 227,
+          "haste": 227,
+          "exact_match": true
+        },
+        {
+          "key": "purchase_log",
+          "label": "Item Purchase Log Entries",
+          "category": "logs",
+          "java": 767,
+          "go": 767,
+          "rust": 767,
+          "haste": 767,
+          "exact_match": true
+        },
+        {
+          "key": "obs_log",
+          "label": "Observer Ward Placements",
+          "category": "logs",
+          "java": 59,
+          "go": 59,
+          "rust": 59,
+          "haste": 59,
+          "exact_match": true
+        },
+        {
+          "key": "sen_log",
+          "label": "Sentry Ward Placements",
+          "category": "logs",
+          "java": 104,
+          "go": 104,
+          "rust": 104,
+          "haste": 104,
+          "exact_match": true
+        },
+        {
+          "key": "runes_log",
+          "label": "Rune Pickup Log Entries",
+          "category": "logs",
+          "java": 82,
+          "go": 82,
+          "rust": 82,
+          "haste": 82,
+          "exact_match": true
+        },
+        {
+          "key": "buyback_log",
+          "label": "Buyback Log Entries",
+          "category": "logs",
+          "java": 10,
+          "go": 10,
+          "rust": 10,
+          "haste": 10,
+          "exact_match": true
+        },
+        {
+          "key": "neutral_item_history",
+          "label": "Neutral Item History Entries",
+          "category": "logs",
+          "java": 47,
+          "go": 47,
+          "rust": 47,
+          "haste": 47,
+          "exact_match": true
+        },
+        {
+          "key": "actions_total",
+          "label": "Player Unit Orders (actions)",
+          "category": "counters",
+          "java": 228858,
+          "go": 228858,
+          "rust": 228858,
+          "haste": 228858,
+          "exact_match": true
+        },
+        {
+          "key": "pings_total",
+          "label": "Map Pings",
+          "category": "counters",
+          "java": 768,
+          "go": 768,
+          "rust": 768,
+          "haste": 768,
+          "exact_match": true
+        },
+        {
+          "key": "damage_total",
+          "label": "Combat Log Damage Dealt",
+          "category": "counters",
+          "java": 3624868,
+          "go": 3624868,
+          "rust": 3624868,
+          "haste": 3624868,
+          "exact_match": true
+        },
+        {
+          "key": "ability_uses_total",
+          "label": "Ability Uses",
+          "category": "counters",
+          "java": 3036,
+          "go": 3036,
+          "rust": 3036,
+          "haste": 3036,
+          "exact_match": true
+        },
+        {
+          "key": "item_uses_total",
+          "label": "Item Uses",
+          "category": "counters",
+          "java": 3231,
+          "go": 3231,
+          "rust": 3231,
+          "haste": 3231,
+          "exact_match": true
+        },
+        {
+          "key": "gold_reasons_total",
+          "label": "Gold Ledger Sum",
+          "category": "counters",
+          "java": 292978,
+          "go": 292978,
+          "rust": 292978,
+          "haste": 292978,
+          "exact_match": true
+        },
+        {
+          "key": "xp_reasons_total",
+          "label": "XP Ledger Sum",
+          "category": "counters",
+          "java": 505173,
+          "go": 505173,
+          "rust": 505173,
+          "haste": 505173,
           "exact_match": true
         }
       ]

@@ -54,10 +54,10 @@ export const ParityView: React.FC<ParityViewProps> = ({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-            3-Way /blob Output Parity Verification
+            4-Way /blob Output Parity Verification
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
-            Aggregated <span className="font-mono text-xs text-zinc-800">CreateParsedDataBlob</span> comparison across Rust (<span className="font-mono text-xs">source2-demo</span>), Go 1.27.5 (<span className="font-mono text-xs">manta</span>), and Java (<span className="font-mono text-xs">clarity</span>)
+            Aggregated <span className="font-mono text-xs text-zinc-800">CreateParsedDataBlob</span> comparison across Rust (<span className="font-mono text-xs">blukai/haste</span>), Rust (<span className="font-mono text-xs">source2-demo</span>), Go 1.27.5 (<span className="font-mono text-xs">manta</span>), and Java (<span className="font-mono text-xs">clarity</span>)
           </p>
         </div>
 
@@ -87,15 +87,19 @@ export const ParityView: React.FC<ParityViewProps> = ({
             <span className="font-mono text-2xl font-semibold text-emerald-700 tabular-nums">
               {parity.metrics_matched} / {parity.metrics_total}
             </span>
-            <span className="text-xs text-zinc-500">({parity.metric_parity_pct.toFixed(1)}% 3-way match)</span>
+            <span className="text-xs text-zinc-500">({parity.metric_parity_pct.toFixed(1)}% 4-way match)</span>
           </div>
         </div>
 
         <div className="bg-white p-4">
           <div className="text-xs font-medium text-zinc-500">Deep 630-Field Structural Parity</div>
-          <div className="mt-1.5 flex items-baseline gap-3 font-mono text-sm tabular-nums">
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-mono text-xs tabular-nums">
+            <span className="text-rose-700 font-semibold">
+              Haste {parity.haste_exact_fields}/{parity.total_blob_fields} ({parity.haste_field_parity_pct}%)
+            </span>
+            <span className="text-zinc-300">·</span>
             <span className="text-orange-700 font-semibold">
-              Rust {parity.rust_exact_fields}/{parity.total_blob_fields} ({parity.rust_field_parity_pct}%)
+              s2d {parity.rust_exact_fields}/{parity.total_blob_fields} ({parity.rust_field_parity_pct}%)
             </span>
             <span className="text-zinc-300">·</span>
             <span className="text-emerald-700 font-semibold">
@@ -106,8 +110,10 @@ export const ParityView: React.FC<ParityViewProps> = ({
 
         <div className="bg-white p-4">
           <div className="text-xs font-medium text-zinc-500">Serialized /blob Payload Bytes</div>
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-2 font-mono text-xs tabular-nums text-zinc-700">
-            <span>Rust: <strong className="text-zinc-900">{parity.rust_blob_bytes.toLocaleString()} B</strong></span>
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-xs tabular-nums text-zinc-700">
+            <span>Haste: <strong className="text-zinc-900">{parity.haste_blob_bytes.toLocaleString()} B</strong></span>
+            <span className="text-zinc-300">·</span>
+            <span>s2d: <strong className="text-zinc-900">{parity.rust_blob_bytes.toLocaleString()} B</strong></span>
             <span className="text-zinc-300">·</span>
             <span>Java: <strong className="text-zinc-900">{parity.java_blob_bytes.toLocaleString()} B</strong></span>
             <span className="text-zinc-300">·</span>
@@ -147,23 +153,24 @@ export const ParityView: React.FC<ParityViewProps> = ({
         </div>
       </div>
 
-      {/* 3-way table */}
+      {/* 4-way table */}
       <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-200 bg-zinc-50 text-zinc-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Blob Metric</th>
+                <th className="px-4 py-3 text-right font-medium text-rose-700">Rust (haste)</th>
                 <th className="px-4 py-3 text-right font-medium text-orange-700">Rust (source2-demo)</th>
                 <th className="px-4 py-3 text-right font-medium text-emerald-700">Go 1.27.5 (manta)</th>
                 <th className="px-4 py-3 text-right font-medium text-amber-700">Java (clarity)</th>
-                <th className="px-5 py-3 text-right font-medium">3-Way Status</th>
+                <th className="px-5 py-3 text-right font-medium">4-Way Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 font-mono tabular-nums">
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center font-sans text-zinc-500">
+                  <td colSpan={6} className="px-5 py-10 text-center font-sans text-zinc-500">
                     No metrics match &ldquo;{query}&rdquo;.
                   </td>
                 </tr>
@@ -174,6 +181,7 @@ export const ParityView: React.FC<ParityViewProps> = ({
                       <div className="font-medium text-zinc-900">{row.label}</div>
                       <div className="font-mono text-[11px] text-zinc-400">{row.key}</div>
                     </td>
+                    <td className="px-4 py-3 text-right text-zinc-900">{formatVal(row.haste)}</td>
                     <td className="px-4 py-3 text-right text-zinc-900">{formatVal(row.rust)}</td>
                     <td className="px-4 py-3 text-right text-zinc-900">{formatVal(row.go)}</td>
                     <td className="px-4 py-3 text-right text-zinc-600">{formatVal(row.java)}</td>
@@ -204,12 +212,22 @@ export const ParityView: React.FC<ParityViewProps> = ({
           Deep 630-Field Comparison Notes (Match {selectedReplayId})
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-          Beyond the 31 headline metrics (100% identical across all three engines), our validator compares every single top-level key and all 60+ per-player fields across all 10 slots ({parity.total_blob_fields} fields total). The remaining sub-1% field differences are strictly ±1-second tick-boundary ordering on a handful of ward placement/expiry or neutral-item log entries—every count, gold/XP curve, teamfight summary, and damage/action total matches identically. Go&apos;s slightly smaller byte length ({parity.go_blob_bytes.toLocaleString()} B vs {parity.java_blob_bytes.toLocaleString()} B) is solely because Go formats integral floats without a trailing <span className="font-mono text-xs text-zinc-800">.0</span>, whereas Rust matches Java&apos;s exact byte count.
+          Beyond the 31 headline metrics (100% identical across all four engines), our validator compares every top-level key and all 60+ per-player fields across all 10 slots ({parity.total_blob_fields} fields total). In <span className="font-mono text-xs text-zinc-800">blukai/haste</span>, ward log differences are solely because upstream <span className="font-mono text-xs text-zinc-800">haste</span> discards entity serial bits in <span className="font-mono text-xs text-zinc-800">ehandle</span> (every ward coordinate, timestamp, owner, and killer matches 100%); its slightly smaller byte size ({parity.haste_blob_bytes.toLocaleString()} B) comes from shorter 3-digit entity indices in those ward logs. Remaining <span className="font-mono text-xs text-zinc-800">source2-demo</span> / Go diffs are strictly ±1-second tick-boundary ordering on a handful of log entries.
         </p>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3 text-xs">
+          <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3.5">
+            <div className="font-medium text-rose-800">
+              Rust (haste) differing groups ({parity.haste_differing_fields.length})
+            </div>
+            <div className="mt-1.5 font-mono text-zinc-600">
+              {parity.haste_differing_fields.length > 0
+                ? parity.haste_differing_fields.join(', ')
+                : 'None — 100% exact'}
+            </div>
+          </div>
           <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3.5">
             <div className="font-medium text-orange-800">
-              Rust differing field groups ({parity.rust_differing_fields.length})
+              Rust (source2-demo) differing groups ({parity.rust_differing_fields.length})
             </div>
             <div className="mt-1.5 font-mono text-zinc-600">
               {parity.rust_differing_fields.length > 0
@@ -219,7 +237,7 @@ export const ParityView: React.FC<ParityViewProps> = ({
           </div>
           <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3.5">
             <div className="font-medium text-emerald-800">
-              Go differing field groups ({parity.go_differing_fields.length})
+              Go (manta) differing groups ({parity.go_differing_fields.length})
             </div>
             <div className="mt-1.5 font-mono text-zinc-600">
               {parity.go_differing_fields.length > 0

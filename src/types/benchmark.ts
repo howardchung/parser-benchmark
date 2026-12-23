@@ -49,6 +49,7 @@ export interface ParityMetricRow {
   java: number | string;
   go: number | string;
   rust: number | string;
+  haste: number | string;
   exact_match: boolean;
 }
 
@@ -56,16 +57,20 @@ export interface ParityReport {
   metrics_matched: number;
   metrics_total: number;
   metric_parity_pct: number;
+  haste_exact_fields: number;
   rust_exact_fields: number;
   go_exact_fields: number;
   total_blob_fields: number;
+  haste_field_parity_pct: number;
   rust_field_parity_pct: number;
   go_field_parity_pct: number;
+  haste_differing_fields: string[];
   rust_differing_fields: string[];
   go_differing_fields: string[];
   java_blob_bytes: number;
   go_blob_bytes: number;
   rust_blob_bytes: number;
+  haste_blob_bytes: number;
   rows: ParityMetricRow[];
 }
 
@@ -77,6 +82,7 @@ export interface BenchmarkReport {
     cores: number;
     os: string;
     rust_version: string;
+    haste_library: string;
     rust_library: string;
     go_version: string;
     go_library: string;
@@ -84,6 +90,7 @@ export interface BenchmarkReport {
     java_library: string;
     warm_iterations: number;
     binary_sizes_mb: {
+      rust_haste: number;
       rust: number;
       go: number;
       java_jar: number;
@@ -91,6 +98,7 @@ export interface BenchmarkReport {
   };
   replays: ReplayMeta[];
   engines: {
+    rust_haste: EngineResult;
     rust_source2_demo: EngineResult;
     go_stream: EngineResult;
     go_buffer: EngineResult;
@@ -98,11 +106,13 @@ export interface BenchmarkReport {
     java_unfiltered: EngineResult;
   };
   cli: {
+    rust_haste: CliEngineResult;
     rust: CliEngineResult;
     go: CliEngineResult;
   };
   parity: Record<string, ParityReport>;
   capabilities?: {
+    hasteBinaryAvailable: boolean;
     rustBinaryAvailable: boolean;
     goBinaryAvailable: boolean;
     javaJarAvailable: boolean;
@@ -124,6 +134,7 @@ export interface LiveBenchmarkRun {
   label: string;
   endpoint: string;
   timestamp: string;
+  rustHaste: LiveEngineMetrics | null;
   rust: LiveEngineMetrics | null;
   goStream: LiveEngineMetrics;
   javaFiltered: LiveEngineMetrics | null;
@@ -162,7 +173,7 @@ export interface BlobSummary {
 
 export interface LiveParseResult {
   source: string;
-  engine: 'go' | 'rust';
+  engine: 'haste' | 'go' | 'rust';
   mode: 'stream' | 'buffer';
   format: 'blob' | 'ndjson';
   sizeBytes: number;
@@ -184,7 +195,7 @@ export interface LiveParseResult {
 
 export interface SourceFileInfo {
   path: string;
-  repo: 'go' | 'rust';
+  repo: 'haste' | 'go' | 'rust';
   relPath: string;
   lines: number;
   bytes: number;

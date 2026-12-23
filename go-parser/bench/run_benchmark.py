@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-3-Way /blob Benchmark Harness:
-  Rust (source2-demo 0.6.2, rustc 1.100.1)
+4-Way /blob Benchmark Harness:
+  Rust (blukai/haste, streaming DemPacket/Entity, rustc 1.100.1)
+  vs Rust (source2-demo 0.6.2, rustc 1.100.1)
   vs Go 1.27.5 (dotabuff/manta — Stream & Buffer)
   vs Java (skadistats/clarity 5.2.0, OpenJDK 25 — Filtered & Full Decode)
 
@@ -10,6 +11,7 @@ sequentially (one engine process active at a time) against a local loopback
 HTTP replay server serving real Valve Dota 2 replays.
 """
 
+import argparse
 import json
 import os
 import platform
@@ -23,8 +25,11 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GO_BIN = os.environ.get("GO_BIN", str(ROOT / "go-parser" / "bin" / "odota-parser"))
+HASTE_BIN = os.environ.get(
+    "HASTE_BIN", str(ROOT / "rust-haste-parser" / "bin" / "odota-parser-haste")
+)
 RUST_BIN = os.environ.get("RUST_BIN", str(ROOT / "rust-parser" / "bin" / "odota-parser-rs"))
+GO_BIN = os.environ.get("GO_BIN", str(ROOT / "go-parser" / "bin" / "odota-parser"))
 JAVA_BIN = os.environ.get("JAVA_BIN", "/tmp/toolchains/jdk/bin/java")
 JAVA_JAR = os.environ.get("JAVA_JAR", "/tmp/ref/odota-parser/target/stats-0.1.0.jar")
 RESULTS_OUT = Path(__file__).resolve().parent / "results.json"
@@ -116,13 +121,14 @@ def benchmark_server(
     env: dict[str, str],
     port: int,
     capture_blobs: bool = False,
+    warm_iters: int = WARM_ITERATIONS,
 ) -> tuple[dict, dict[str, dict]]:
     print(f"\n--- Benchmarking /blob: {name} ---", flush=True)
     proc = subprocess.Popen(
         cmd,
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     captured: dict[str, dict] = {}
     try:
@@ -141,14 +147,14 @@ def benchmark_server(
                 captured[rid] = json.loads(blob_bytes)
 
             warm_runs = []
-            for _ in range(WARM_ITERATIONS):
+            for _ in range(warm_iters):
                 w_ms, _ = fetch_blob(port, fname)
                 warm_runs.append(round(w_ms, 2))
 
-            mean_ms = statistics.mean(warm_runs)
-            median_ms = statistics.median(warm_runs)
-            min_ms = min(warm_runs)
-            max_ms = max(warm_runs)
+            mean_ms = statistics.mean(warm_runs) if warm_runs else cold_ms
+            median_ms = statistics.median(warm_runs) if warm_runs else cold_ms
+            min_ms = min(warm_runs) if warm_runs else cold_ms
+            max_ms = max(warm_runs) if warm_runs else cold_ms
             throughput = size_mb / (mean_ms / 1000.0)
             rss_mb = read_vm_hwm_mb(proc.pid)
 
@@ -198,7 +204,7 @@ def benchmark_cli_blob(name: str, bin_path: str, extra_args: list[str]) -> dict:
         runs = []
         for _ in range(3):
             t0 = time.perf_counter()
-            res = subprocess.run(
+            subprocess.run(
                 [bin_path, "-file", r["path"], "-out", "discard", "-blob", *extra_args],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -212,7 +218,10 @@ def benchmark_cli_blob(name: str, bin_path: str, extra_args: list[str]) -> dict:
             "min_ms": round(min(runs), 2),
             "throughput_mb_s": round(size_mb / (mean_ms / 1000.0), 2),
         }
-        print(f"  [{rid}] CLI mean={mean_ms:.1f}ms ({out[rid]['throughput_mb_s']:.2f} MB/s)", flush=True)
+        print(
+            f"  [{rid}] CLI mean={mean_ms:.1f}ms ({out[rid]['throughput_mb_s']:.2f} MB/s)",
+            flush=True,
+        )
     return {"name": name, "replays": out}
 
 
@@ -352,55 +361,68 @@ def deep_field_parity(ref_blob: dict, other_blob: dict) -> tuple[int, int, list[
     return exact_matches, total_fields, differing
 
 
-def compute_3way_parity(java_blobs: dict, go_blobs: dict, rust_blobs: dict) -> dict:
+def compute_4way_parity(
+    java_blobs: dict, go_blobs: dict, rust_blobs: dict, haste_blobs: dict
+) -> dict:
     parity = {}
     for r in REPLAYS:
         rid = r["id"]
         jb = java_blobs[rid]
         gb = go_blobs[rid]
         rb = rust_blobs[rid]
+        hb = haste_blobs[rid]
 
         rows = []
-        all_3_match = 0
+        all_4_match = 0
         for key, label, category in PARITY_METRICS:
             jv = metric_val(jb, key)
             gv = metric_val(gb, key)
             rv = metric_val(rb, key)
-            exact = (jv == gv == rv)
+            hv = metric_val(hb, key)
+            exact = jv == gv == rv == hv
             if exact:
-                all_3_match += 1
-            rows.append({
-                "key": key,
-                "label": label,
-                "category": category,
-                "java": str(jv) if isinstance(jv, tuple) else jv,
-                "go": str(gv) if isinstance(gv, tuple) else gv,
-                "rust": str(rv) if isinstance(rv, tuple) else rv,
-                "exact_match": exact,
-            })
+                all_4_match += 1
+            rows.append(
+                {
+                    "key": key,
+                    "label": label,
+                    "category": category,
+                    "java": str(jv) if isinstance(jv, tuple) else jv,
+                    "go": str(gv) if isinstance(gv, tuple) else gv,
+                    "rust": str(rv) if isinstance(rv, tuple) else rv,
+                    "haste": str(hv) if isinstance(hv, tuple) else hv,
+                    "exact_match": exact,
+                }
+            )
 
-        rust_exact, total_fields, rust_diffs = deep_field_parity(jb, rb)
+        haste_exact, total_fields, haste_diffs = deep_field_parity(jb, hb)
+        rust_exact, _, rust_diffs = deep_field_parity(jb, rb)
         go_exact, _, go_diffs = deep_field_parity(jb, gb)
 
         parity[rid] = {
-            "metrics_matched": all_3_match,
+            "metrics_matched": all_4_match,
             "metrics_total": len(PARITY_METRICS),
-            "metric_parity_pct": round(100.0 * all_3_match / len(PARITY_METRICS), 2),
+            "metric_parity_pct": round(100.0 * all_4_match / len(PARITY_METRICS), 2),
+            "haste_exact_fields": haste_exact,
             "rust_exact_fields": rust_exact,
             "go_exact_fields": go_exact,
             "total_blob_fields": total_fields,
+            "haste_field_parity_pct": round(100.0 * haste_exact / total_fields, 2),
             "rust_field_parity_pct": round(100.0 * rust_exact / total_fields, 2),
             "go_field_parity_pct": round(100.0 * go_exact / total_fields, 2),
+            "haste_differing_fields": haste_diffs,
             "rust_differing_fields": rust_diffs,
             "go_differing_fields": go_diffs,
             "java_blob_bytes": len(json.dumps(jb, separators=(",", ":"))),
             "go_blob_bytes": len(json.dumps(gb, separators=(",", ":"))),
             "rust_blob_bytes": len(json.dumps(rb, separators=(",", ":"))),
+            "haste_blob_bytes": len(json.dumps(hb, separators=(",", ":"))),
             "rows": rows,
         }
         print(
-            f"  [{rid}] 3-way metric parity: {all_3_match}/{len(PARITY_METRICS)} (100%={all_3_match==len(PARITY_METRICS)}) | "
-            f"deep fields: Rust={rust_exact}/{total_fields} ({parity[rid]['rust_field_parity_pct']}%), "
+            f"  [{rid}] 4-way metric parity: {all_4_match}/{len(PARITY_METRICS)} (100%={all_4_match==len(PARITY_METRICS)}) | "
+            f"deep fields: Haste={haste_exact}/{total_fields} ({parity[rid]['haste_field_parity_pct']}%), "
+            f"Rust={rust_exact}/{total_fields} ({parity[rid]['rust_field_parity_pct']}%), "
             f"Go={go_exact}/{total_fields} ({parity[rid]['go_field_parity_pct']}%)",
             flush=True,
         )
@@ -420,7 +442,9 @@ def get_cpu_model() -> str:
 
 def get_go_version() -> str:
     try:
-        out = subprocess.check_output(["/tmp/toolchains/go/bin/go", "version"], text=True).strip()
+        out = subprocess.check_output(
+            ["/tmp/toolchains/go/bin/go", "version"], text=True
+        ).strip()
         return out.replace("go version ", "")
     except Exception:
         return "go1.27.5 linux/amd64"
@@ -431,90 +455,156 @@ def get_rust_version() -> str:
         env = os.environ.copy()
         env["RUSTUP_HOME"] = "/tmp/toolchains/rustup"
         env["CARGO_HOME"] = "/tmp/toolchains/cargo"
-        return subprocess.check_output(["/tmp/toolchains/cargo/bin/rustc", "--version"], env=env, text=True).strip()
+        return subprocess.check_output(
+            ["/tmp/toolchains/cargo/bin/rustc", "--version"], env=env, text=True
+        ).strip()
     except Exception:
         return "rustc 1.100.1"
 
 
+CACHE_DIR = Path("/tmp/bench_cache")
+
+
+def save_cache(name: str, data: dict):
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    with open(CACHE_DIR / f"{name}.json", "w", encoding="utf-8") as f:
+        json.dump(data, f)
+
+
+def load_cache(name: str) -> dict:
+    with open(CACHE_DIR / f"{name}.json", "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--stage",
+        choices=["all", "rusts", "go", "java"],
+        default="all",
+        help="Run a single checkpointed stage (rusts, go, java) or all stages",
+    )
+    args = ap.parse_args()
+
     httpd = start_replay_http_server()
     base_env = os.environ.copy()
 
     try:
-        # 1. Rust (source2-demo 0.6.2)
-        rust_res, rust_blobs = benchmark_server(
-            name="Rust (source2-demo 0.6.2)",
-            cmd=[RUST_BIN, "-serve", "-port", "5610"],
-            env=base_env,
-            port=5610,
-            capture_blobs=True,
+        if args.stage in ("all", "rusts"):
+            haste_res, haste_blobs = benchmark_server(
+                name="Rust (blukai/haste)",
+                cmd=[HASTE_BIN, "-serve", "-port", "5609"],
+                env=base_env,
+                port=5609,
+                capture_blobs=True,
+            )
+            rust_res, rust_blobs = benchmark_server(
+                name="Rust (source2-demo 0.6.2)",
+                cmd=[RUST_BIN, "-serve", "-port", "5610"],
+                env=base_env,
+                port=5610,
+                capture_blobs=True,
+            )
+            haste_cli = benchmark_cli_blob("Rust CLI · haste (-blob)", HASTE_BIN, [])
+            rust_cli = benchmark_cli_blob("Rust CLI · source2-demo (-blob)", RUST_BIN, [])
+            save_cache("rusts", {
+                "haste_res": haste_res,
+                "haste_blobs": haste_blobs,
+                "haste_cli": haste_cli,
+                "rust_res": rust_res,
+                "rust_blobs": rust_blobs,
+                "rust_cli": rust_cli,
+            })
+            if args.stage == "rusts":
+                print("\nStage 'rusts' complete and cached.", flush=True)
+                return
+
+        if args.stage in ("all", "go"):
+            go_env = base_env.copy()
+            go_env["GOMEMLIMIT"] = "1400MiB"
+            go_stream_res, go_blobs = benchmark_server(
+                name="Go 1.27.5 (dotabuff/manta) — Stream",
+                cmd=[GO_BIN, "-serve", "-port", "5611", "-mode", "stream"],
+                env=go_env,
+                port=5611,
+                capture_blobs=True,
+            )
+            go_buffer_res, _ = benchmark_server(
+                name="Go 1.27.5 (dotabuff/manta) — Buffer",
+                cmd=[GO_BIN, "-serve", "-port", "5612", "-mode", "buffer"],
+                env=go_env,
+                port=5612,
+                capture_blobs=False,
+            )
+            go_cli = benchmark_cli_blob("Go CLI (-blob)", GO_BIN, ["-mode", "stream"])
+            save_cache("go", {
+                "go_stream_res": go_stream_res,
+                "go_buffer_res": go_buffer_res,
+                "go_blobs": go_blobs,
+                "go_cli": go_cli,
+            })
+            if args.stage == "go":
+                print("\nStage 'go' complete and cached.", flush=True)
+                return
+
+        if args.stage in ("all", "java"):
+            java_env = base_env.copy()
+            java_env["PORT"] = "5613"
+            java_filtered_res, java_blobs = benchmark_server(
+                name="Java (skadistats/clarity 5.2.0) — Filtered",
+                cmd=[JAVA_BIN, "-Xmx1400m", "-jar", JAVA_JAR],
+                env=java_env,
+                port=5613,
+                capture_blobs=True,
+            )
+            java_full_env = base_env.copy()
+            java_full_env["PORT"] = "5614"
+            java_unfiltered_res, _ = benchmark_server(
+                name="Java (skadistats/clarity 5.2.0) — Full Decode",
+                cmd=[
+                    JAVA_BIN,
+                    "-Xmx1400m",
+                    "-Dopendota.entityFilter=false",
+                    "-jar",
+                    JAVA_JAR,
+                ],
+                env=java_full_env,
+                port=5614,
+                capture_blobs=False,
+            )
+            save_cache("java", {
+                "java_filtered_res": java_filtered_res,
+                "java_unfiltered_res": java_unfiltered_res,
+                "java_blobs": java_blobs,
+            })
+
+        # Assemble final 4-way results from cached stages
+        rc = load_cache("rusts")
+        gc = load_cache("go")
+        jc = load_cache("java")
+
+        print("\n--- Computing 4-Way /blob Parity ---", flush=True)
+        parity = compute_4way_parity(
+            jc["java_blobs"], gc["go_blobs"], rc["rust_blobs"], rc["haste_blobs"]
         )
-
-        go_env = base_env.copy()
-        go_env["GOMEMLIMIT"] = "1800MiB"
-
-        # 2. Go 1.27.5 (dotabuff/manta) — Stream
-        go_stream_res, go_blobs = benchmark_server(
-            name="Go 1.27.5 (dotabuff/manta) — Stream",
-            cmd=[GO_BIN, "-serve", "-port", "5611", "-mode", "stream"],
-            env=go_env,
-            port=5611,
-            capture_blobs=True,
-        )
-
-        # 3. Go 1.27.5 (dotabuff/manta) — Buffer
-        go_buffer_res, _ = benchmark_server(
-            name="Go 1.27.5 (dotabuff/manta) — Buffer",
-            cmd=[GO_BIN, "-serve", "-port", "5612", "-mode", "buffer"],
-            env=go_env,
-            port=5612,
-            capture_blobs=False,
-        )
-
-        # 4. Java (skadistats/clarity 5.2.0) — Filtered (default)
-        java_env = base_env.copy()
-        java_env["PORT"] = "5613"
-        java_filtered_res, java_blobs = benchmark_server(
-            name="Java (skadistats/clarity 5.2.0) — Filtered",
-            cmd=[JAVA_BIN, "-Xmx1800m", "-jar", JAVA_JAR],
-            env=java_env,
-            port=5613,
-            capture_blobs=True,
-        )
-
-        # 5. Java (skadistats/clarity 5.2.0) — Full Decode (entityFilter=false)
-        java_full_env = base_env.copy()
-        java_full_env["PORT"] = "5614"
-        java_unfiltered_res, _ = benchmark_server(
-            name="Java (skadistats/clarity 5.2.0) — Full Decode",
-            cmd=[JAVA_BIN, "-Xmx1800m", "-Dopendota.entityFilter=false", "-jar", JAVA_JAR],
-            env=java_full_env,
-            port=5614,
-            capture_blobs=False,
-        )
-
-        # 6. CLI -blob cold timings
-        rust_cli = benchmark_cli_blob("Rust CLI (-blob)", RUST_BIN, [])
-        go_cli = benchmark_cli_blob("Go CLI (-blob)", GO_BIN, ["-mode", "stream"])
-
-        print("\n--- Computing 3-Way /blob Parity ---", flush=True)
-        parity = compute_3way_parity(java_blobs, go_blobs, rust_blobs)
 
         replay_meta = []
         for r in REPLAYS:
             sz = os.path.getsize(r["path"])
-            jb = java_blobs[r["id"]]
-            replay_meta.append({
-                "id": r["id"],
-                "label": r["label"],
-                "patch": r["patch"],
-                "build": r["build"],
-                "size_bytes": sz,
-                "size_mb": round(sz / (1024.0 * 1024.0), 2),
-                "blob_bytes": parity[r["id"]]["java_blob_bytes"],
-                "duration_min": len(jb.get("radiant_gold_adv", [])),
-                "teamfights": len(jb.get("teamfights", [])),
-            })
+            jb = jc["java_blobs"][r["id"]]
+            replay_meta.append(
+                {
+                    "id": r["id"],
+                    "label": r["label"],
+                    "patch": r["patch"],
+                    "build": r["build"],
+                    "size_bytes": sz,
+                    "size_mb": round(sz / (1024.0 * 1024.0), 2),
+                    "blob_bytes": parity[r["id"]]["java_blob_bytes"],
+                    "duration_min": len(jb.get("radiant_gold_adv", [])),
+                    "teamfights": len(jb.get("teamfights", [])),
+                }
+            )
 
         results = {
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -524,6 +614,7 @@ def main():
                 "cores": os.cpu_count() or 1,
                 "os": f"{platform.system()} {platform.release()} ({platform.machine()})",
                 "rust_version": get_rust_version(),
+                "haste_library": "blukai/haste (rev 9247535f, streaming)",
                 "rust_library": "Rupas1k/source2-demo v0.6.2 (mimalloc)",
                 "go_version": get_go_version(),
                 "go_library": "dotabuff/manta (v1.4.7+2026-10-23)",
@@ -531,6 +622,7 @@ def main():
                 "java_library": "odota/parser + skadistats/clarity 5.2.0",
                 "warm_iterations": WARM_ITERATIONS,
                 "binary_sizes_mb": {
+                    "rust_haste": round(os.path.getsize(HASTE_BIN) / (1024 * 1024), 2),
                     "rust": round(os.path.getsize(RUST_BIN) / (1024 * 1024), 2),
                     "go": round(os.path.getsize(GO_BIN) / (1024 * 1024), 2),
                     "java_jar": round(os.path.getsize(JAVA_JAR) / (1024 * 1024), 2),
@@ -538,22 +630,24 @@ def main():
             },
             "replays": replay_meta,
             "engines": {
-                "rust_source2_demo": rust_res,
-                "go_stream": go_stream_res,
-                "go_buffer": go_buffer_res,
-                "java_filtered": java_filtered_res,
-                "java_unfiltered": java_unfiltered_res,
+                "rust_haste": rc["haste_res"],
+                "rust_source2_demo": rc["rust_res"],
+                "go_stream": gc["go_stream_res"],
+                "go_buffer": gc["go_buffer_res"],
+                "java_filtered": jc["java_filtered_res"],
+                "java_unfiltered": jc["java_unfiltered_res"],
             },
             "cli": {
-                "rust": rust_cli,
-                "go": go_cli,
+                "rust_haste": rc["haste_cli"],
+                "rust": rc["rust_cli"],
+                "go": gc["go_cli"],
             },
             "parity": parity,
         }
 
         with open(RESULTS_OUT, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2)
-        print(f"\nSaved 3-way /blob benchmark results to {RESULTS_OUT}", flush=True)
+        print(f"\nSaved 4-way /blob benchmark results to {RESULTS_OUT}", flush=True)
     finally:
         httpd.shutdown()
 
