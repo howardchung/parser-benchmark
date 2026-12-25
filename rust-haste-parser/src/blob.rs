@@ -1,7 +1,11 @@
 use std::collections::{BTreeMap, HashSet};
 
+use foldhash::fast::RandomState as FoldHasher;
 use hashbrown::HashMap;
+use indexmap::IndexMap;
 use serde::Serialize;
+
+type OrderedMap<K, V> = IndexMap<K, V, FoldHasher>;
 use serde_json::{Map as JsonMap, Value as JsonValue};
 
 use crate::entry::Entry;
@@ -37,7 +41,7 @@ pub struct ParsedData {
     pub chat: Vec<Entry>,
     pub radiant_gold_adv: Vec<i32>,
     pub radiant_xp_adv: Vec<i32>,
-    pub cosmetics: BTreeMap<String, i32>,
+    pub cosmetics: OrderedMap<String, i32>,
     pub draft_timings: Vec<JsonValue>,
     pub players: Vec<PlayerData>,
 }
@@ -60,11 +64,11 @@ pub struct Teamfight {
 
 #[derive(Debug, Default, Serialize)]
 pub struct TeamfightPlayer {
-    pub deaths_pos: BTreeMap<String, BTreeMap<String, i32>>,
-    pub ability_uses: BTreeMap<String, i32>,
-    pub ability_targets: BTreeMap<String, i32>,
-    pub item_uses: BTreeMap<String, i32>,
-    pub killed: BTreeMap<String, i32>,
+    pub deaths_pos: OrderedMap<String, OrderedMap<String, i32>>,
+    pub ability_uses: OrderedMap<String, i32>,
+    pub ability_targets: OrderedMap<String, i32>,
+    pub item_uses: OrderedMap<String, i32>,
+    pub killed: OrderedMap<String, i32>,
     pub deaths: i32,
     pub buybacks: i32,
     pub damage: i32,
@@ -103,7 +107,7 @@ pub struct PlayerData {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stuns: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub performance_others: Option<BTreeMap<String, i32>>,
+    pub performance_others: Option<OrderedMap<String, i32>>,
     pub max_hero_hit: Entry,
     pub times: Vec<i32>,
     pub gold_t: Vec<i32>,
@@ -126,30 +130,30 @@ pub struct PlayerData {
     pub buyback_log: Vec<Entry>,
     pub runes_log: Vec<JsonMap<String, JsonValue>>,
     pub connection_log: Vec<Entry>,
-    pub lane_pos: BTreeMap<String, BTreeMap<String, i32>>,
-    pub obs: BTreeMap<String, BTreeMap<String, i32>>,
-    pub sen: BTreeMap<String, BTreeMap<String, i32>>,
-    pub actions: BTreeMap<String, i32>,
-    pub pings: BTreeMap<String, i32>,
-    pub purchase: BTreeMap<String, i32>,
-    pub gold_reasons: BTreeMap<String, i32>,
-    pub xp_reasons: BTreeMap<String, i32>,
-    pub killed: BTreeMap<String, i32>,
-    pub item_uses: BTreeMap<String, i32>,
-    pub ability_uses: BTreeMap<String, i32>,
-    pub ability_targets: BTreeMap<String, BTreeMap<String, i32>>,
-    pub damage_targets: BTreeMap<String, BTreeMap<String, i32>>,
-    pub hero_hits: BTreeMap<String, i32>,
-    pub damage: BTreeMap<String, i32>,
-    pub damage_taken: BTreeMap<String, i32>,
-    pub damage_inflictor: BTreeMap<String, i32>,
-    pub runes: BTreeMap<String, i32>,
-    pub killed_by: BTreeMap<String, i32>,
-    pub kill_streaks: BTreeMap<String, i32>,
-    pub multi_kills: BTreeMap<String, i32>,
-    pub life_state: BTreeMap<String, i32>,
-    pub healing: BTreeMap<String, i32>,
-    pub damage_inflictor_received: BTreeMap<String, i32>,
+    pub lane_pos: OrderedMap<String, OrderedMap<String, i32>>,
+    pub obs: OrderedMap<String, OrderedMap<String, i32>>,
+    pub sen: OrderedMap<String, OrderedMap<String, i32>>,
+    pub actions: OrderedMap<String, i32>,
+    pub pings: OrderedMap<String, i32>,
+    pub purchase: OrderedMap<String, i32>,
+    pub gold_reasons: OrderedMap<String, i32>,
+    pub xp_reasons: OrderedMap<String, i32>,
+    pub killed: OrderedMap<String, i32>,
+    pub item_uses: OrderedMap<String, i32>,
+    pub ability_uses: OrderedMap<String, i32>,
+    pub ability_targets: OrderedMap<String, OrderedMap<String, i32>>,
+    pub damage_targets: OrderedMap<String, OrderedMap<String, i32>>,
+    pub hero_hits: OrderedMap<String, i32>,
+    pub damage: OrderedMap<String, i32>,
+    pub damage_taken: OrderedMap<String, i32>,
+    pub damage_inflictor: OrderedMap<String, i32>,
+    pub runes: OrderedMap<String, i32>,
+    pub killed_by: OrderedMap<String, i32>,
+    pub kill_streaks: OrderedMap<String, i32>,
+    pub multi_kills: OrderedMap<String, i32>,
+    pub life_state: OrderedMap<String, i32>,
+    pub healing: OrderedMap<String, i32>,
+    pub damage_inflictor_received: OrderedMap<String, i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub randomed: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -210,30 +214,30 @@ impl PlayerData {
             buyback_log: Vec::new(),
             runes_log: Vec::new(),
             connection_log: Vec::new(),
-            lane_pos: BTreeMap::new(),
-            obs: BTreeMap::new(),
-            sen: BTreeMap::new(),
-            actions: BTreeMap::new(),
-            pings: BTreeMap::new(),
-            purchase: BTreeMap::new(),
-            gold_reasons: BTreeMap::new(),
-            xp_reasons: BTreeMap::new(),
-            killed: BTreeMap::new(),
-            item_uses: BTreeMap::new(),
-            ability_uses: BTreeMap::new(),
-            ability_targets: BTreeMap::new(),
-            damage_targets: BTreeMap::new(),
-            hero_hits: BTreeMap::new(),
-            damage: BTreeMap::new(),
-            damage_taken: BTreeMap::new(),
-            damage_inflictor: BTreeMap::new(),
-            runes: BTreeMap::new(),
-            killed_by: BTreeMap::new(),
-            kill_streaks: BTreeMap::new(),
-            multi_kills: BTreeMap::new(),
-            life_state: BTreeMap::new(),
-            healing: BTreeMap::new(),
-            damage_inflictor_received: BTreeMap::new(),
+            lane_pos: OrderedMap::default(),
+            obs: OrderedMap::default(),
+            sen: OrderedMap::default(),
+            actions: OrderedMap::default(),
+            pings: OrderedMap::default(),
+            purchase: OrderedMap::default(),
+            gold_reasons: OrderedMap::default(),
+            xp_reasons: OrderedMap::default(),
+            killed: OrderedMap::default(),
+            item_uses: OrderedMap::default(),
+            ability_uses: OrderedMap::default(),
+            ability_targets: OrderedMap::default(),
+            damage_targets: OrderedMap::default(),
+            hero_hits: OrderedMap::default(),
+            damage: OrderedMap::default(),
+            damage_taken: OrderedMap::default(),
+            damage_inflictor: OrderedMap::default(),
+            runes: OrderedMap::default(),
+            killed_by: OrderedMap::default(),
+            kill_streaks: OrderedMap::default(),
+            multi_kills: OrderedMap::default(),
+            life_state: OrderedMap::default(),
+            healing: OrderedMap::default(),
+            damage_inflictor_received: OrderedMap::default(),
             randomed: Some(false),
             repicked: Some(false),
             pred_vict: Some(false),
@@ -254,7 +258,7 @@ impl ParsedData {
             chat: Vec::new(),
             radiant_gold_adv: Vec::with_capacity(64),
             radiant_xp_adv: Vec::with_capacity(64),
-            cosmetics: BTreeMap::new(),
+            cosmetics: OrderedMap::default(),
             draft_timings: Vec::new(),
             players: (0..10).map(|_| PlayerData::new()).collect(),
         }
@@ -399,7 +403,7 @@ pub fn create_parsed_data_blob(entries: &[Entry]) -> ParsedData {
             }
             "cosmetics" => {
                 if let Some(k) = e.key.as_deref() {
-                    if let Ok(cm) = serde_json::from_str::<BTreeMap<String, i32>>(k) {
+                    if let Ok(cm) = serde_json::from_str::<OrderedMap<String, i32>>(k) {
                         pd.cosmetics = cm;
                     }
                 }
@@ -936,7 +940,7 @@ impl BlobBuilder {
         };
         if let Some(p) = get_player_mut(pd, Some(alch_slot)) {
             let gold_stack = (stack * 3).min(18);
-            let perf = p.performance_others.get_or_insert_with(BTreeMap::new);
+            let perf = p.performance_others.get_or_insert_with(OrderedMap::default);
             *perf.entry("greevils_greed_gold".into()).or_insert(0) += 3 + gold_stack;
         }
     }
@@ -1866,20 +1870,27 @@ fn get_player_mut(pd: &mut ParsedData, slot: Option<i32>) -> Option<&mut PlayerD
     Some(&mut pd.players[s as usize])
 }
 
-fn add_pos_data(target: &mut BTreeMap<String, BTreeMap<String, i32>>, x: i32, y: i32) {
+fn add_pos_data(target: &mut OrderedMap<String, OrderedMap<String, i32>>, x: i32, y: i32) {
     add_nested_map_int(target, &x.to_string(), &y.to_string(), 1);
 }
 
 fn add_nested_map_int(
-    m: &mut BTreeMap<String, BTreeMap<String, i32>>,
+    m: &mut OrderedMap<String, OrderedMap<String, i32>>,
     outer: &str,
     inner: &str,
     delta: i32,
 ) {
-    *m.entry(outer.to_string())
-        .or_default()
-        .entry(inner.to_string())
-        .or_insert(0) += delta;
+    if let Some(inner_map) = m.get_mut(outer) {
+        if let Some(v) = inner_map.get_mut(inner) {
+            *v += delta;
+            return;
+        }
+        inner_map.insert(inner.to_string(), delta);
+        return;
+    }
+    let mut inner_map = OrderedMap::default();
+    inner_map.insert(inner.to_string(), delta);
+    m.insert(outer.to_string(), inner_map);
 }
 
 #[inline]

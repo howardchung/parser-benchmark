@@ -257,11 +257,7 @@ fn get_bool_kp(entity: &Entity, kp: KeyPair) -> Option<bool> {
 
 #[inline]
 fn get_entity_by_handle<'a>(ctx: &'a Context, handle: u32) -> Option<&'a Entity> {
-    if !is_ehandle_valid(handle) {
-        return None;
-    }
-    let idx = ehandle_to_index(handle);
-    ctx.entities()?.get(&idx)
+    ctx.entities()?.get_by_ehandle(handle)
 }
 
 #[inline]
@@ -714,14 +710,67 @@ impl OpenDotaVisitor {
         self.send_tables_resolved = true;
     }
 
-    fn flush_tick_end(&mut self, ctx: &Context) -> Result<()> {
+    fn flush_combat_log(&mut self, ctx: &Context) -> Result<()> {
         if !self.pending_combat_log.is_empty() {
             let queued = std::mem::take(&mut self.pending_combat_log);
             for cle in queued {
                 self.handle_combat_log(ctx, cle)?;
             }
         }
+        Ok(())
+    }
+
+    fn flush_tick_end(&mut self, ctx: &Context) -> Result<()> {
+        self.flush_combat_log(ctx)?;
         self.flush_wards(ctx)
+    }
+
+    fn emit_ward(
+        &mut self,
+        ctx: &Context,
+        ward: &Entity,
+        ward_class: WardClass,
+        event: WardEvent,
+    ) -> Result<()> {
+        let mut entry = Entry::new(self.game_time);
+        entry.ehandle = Some(ward.ehandle() as i32);
+
+        if let (Some(cx), Some(cy), Some(cz), Some(vx), Some(vy), Some(vz)) = (
+            get_i32_any(ward, &self.props.cell_x),
+            get_i32_any(ward, &self.props.cell_y),
+            get_i32_any(ward, &self.props.cell_z),
+            get_f32_any(ward, &self.props.vec_x),
+            get_f32_any(ward, &self.props.vec_y),
+            get_f32_any(ward, &self.props.vec_z),
+        ) {
+            entry.x = precise_location(cx, vx);
+            entry.y = precise_location(cy, vy);
+            entry.z = precise_location(cz, vz);
+        }
+
+        let life_state = get_i32(ward, K_LIFE_STATE).unwrap_or(0);
+        let entity_left = life_state == 1;
+        entry.entityleft = Some(entity_left);
+
+        let mut kind = match ward_class {
+            WardClass::Observer => "obs".to_string(),
+            WardClass::Sentry => "sen".to_string(),
+        };
+        if entity_left {
+            kind.push_str("_left");
+        }
+        entry.r#type = Some(kind);
+
+        if let Some(owner_handle) = get_u32(ward, K_OWNER_ENTITY) {
+            if let Some(owner) = get_entity_by_handle(ctx, owner_handle) {
+                entry.slot = self.get_player_slot(owner);
+            }
+        }
+
+        if let WardEvent::Killed(killer) = event {
+            entry.attackername = Some(killer.into());
+        }
+        self.emit(entry)
     }
 
     fn flush_wards(&mut self, ctx: &Context) -> Result<()> {
@@ -736,45 +785,7 @@ impl OpenDotaVisitor {
             let Some(ward) = entities.get(&entity_idx) else {
                 continue;
             };
-            let mut entry = Entry::new(self.game_time);
-            entry.ehandle = Some(ward.index());
-
-            if let (Some(cx), Some(cy), Some(cz), Some(vx), Some(vy), Some(vz)) = (
-                get_i32_any(ward, &self.props.cell_x),
-                get_i32_any(ward, &self.props.cell_y),
-                get_i32_any(ward, &self.props.cell_z),
-                get_f32_any(ward, &self.props.vec_x),
-                get_f32_any(ward, &self.props.vec_y),
-                get_f32_any(ward, &self.props.vec_z),
-            ) {
-                entry.x = precise_location(cx, vx);
-                entry.y = precise_location(cy, vy);
-                entry.z = precise_location(cz, vz);
-            }
-
-            let life_state = get_i32(ward, K_LIFE_STATE).unwrap_or(0);
-            let entity_left = life_state == 1;
-            entry.entityleft = Some(entity_left);
-
-            let mut kind = match ward_class {
-                WardClass::Observer => "obs".to_string(),
-                WardClass::Sentry => "sen".to_string(),
-            };
-            if entity_left {
-                kind.push_str("_left");
-            }
-            entry.r#type = Some(kind);
-
-            if let Some(owner_handle) = get_u32(ward, K_OWNER_ENTITY) {
-                if let Some(owner) = get_entity_by_handle(ctx, owner_handle) {
-                    entry.slot = self.get_player_slot(owner);
-                }
-            }
-
-            if let WardEvent::Killed(killer) = event {
-                entry.attackername = Some(killer.into());
-            }
-            self.emit(entry)?;
+            self.emit_ward(ctx, ward, ward_class, event)?;
         }
         Ok(())
     }
@@ -1469,10 +1480,16 @@ impl Visitor for &mut OpenDotaVisitor {
     fn on_cmd(&mut self, ctx: &Context, cmd_header: &CmdHeader, data: &[u8]) -> Result<()> {
         let tick = cmd_header.tick;
         if tick >= 0 && tick != self.last_tick {
-            // Flush any lingering combat-log and ward events from the previous tick.
-            self.flush_tick_end(ctx)?;
+            let prev_tick = self.last_tick;
+            // Flush any lingering combat-log events from the previous tick.
+            self.flush_combat_log(ctx)?;
             self.last_tick = tick;
             self.on_tick_start(ctx, tick)?;
+            // Clarity flushes ward events on synthetic ticks (gaps between recorded ticks)
+            // after OnTickStart has updated game_time from net_tick.
+            if prev_tick >= 0 && tick > prev_tick + 1 {
+                self.flush_wards(ctx)?;
+            }
         }
 
         match cmd_header.cmd {
@@ -1616,17 +1633,18 @@ impl Visitor for &mut OpenDotaVisitor {
 
     fn on_entity(
         &mut self,
-        _ctx: &Context,
+        ctx: &Context,
         delta: DeltaHeader,
         entity: &Entity,
     ) -> Result<()> {
         let hash = entity.serializer().serializer_name.hash;
         let idx = entity.index();
 
-        // Feed ward lifecycle tracker (O(1) hash comparison).
-        self.wards.on_entity(delta, entity);
-
         if delta == DeltaHeader::CREATE {
+            if let Some((ward_class, event)) = self.wards.on_entity_created(entity) {
+                self.emit_ward(ctx, entity, ward_class, event)?;
+                return Ok(());
+            }
             if hash == HASH_GAME_RULES {
                 self.game_rules_idx = Some(idx);
                 return Ok(());
@@ -1642,11 +1660,13 @@ impl Visitor for &mut OpenDotaVisitor {
                 return Ok(());
             }
         } else if delta == DeltaHeader::UPDATE {
+            self.wards.on_entity_updated(entity);
             if hash == HASH_PLAYER_RESOURCE {
                 self.pr_dirty = true;
             }
             return Ok(());
         } else if delta == DeltaHeader::DELETE {
+            self.wards.on_entity_deleted(entity);
             if self.game_rules_idx == Some(idx) {
                 self.game_rules_idx = None;
             } else if self.player_resource_idx == Some(idx) {
@@ -1707,7 +1727,7 @@ impl Visitor for &mut OpenDotaVisitor {
     }
 
     fn on_tick_end(&mut self, ctx: &Context) -> Result<()> {
-        self.flush_tick_end(ctx)
+        self.flush_combat_log(ctx)
     }
 }
 
